@@ -4,7 +4,7 @@ When a specialist backend (Ollama, ComfyUI, ...) is not running, JABAR
 does not pretend: it returns mode="mock" with the exact command to start
 the real backend. When it is running, requests go to it for real.
 """
-import json, urllib.request, urllib.error
+import json, os, urllib.request, urllib.error
 
 START_HINTS = {
     "ollama": "ollama serve && ollama pull qwen3:8b",
@@ -48,10 +48,51 @@ def call_openai_compatible(endpoint, model, prompt):
                      {"model": model, "messages": [{"role": "user", "content": prompt}]})
     return out["choices"][0]["message"]["content"]
 
-def execute(registry, plan, prompt):
-    """Try backends in order; fall back to honest mock."""
-    from .registry import get
+
+def try_own_brain(prompt, capability, environ=None):
+    """JABAR's OWN brain, no API key: JABAR_BRAIN_URL = HF Space or llama-server."""
+    env = os.environ if environ is None else environ
+    url = (env.get("JABAR_BRAIN_URL") or "").rstrip("/")
+    if not url or capability not in ("chat", "code", "agent", "rag"):
+        return None, []
     tried = []
+    # 1) OpenAI-compatible (llama-server on Termux / Ollama)
+    try:
+        text = call_openai_compatible(url, env.get("JABAR_BRAIN_MODEL", "qwen3-1.7b"), prompt)
+        if text.strip():
+            return {"mode": "live", "backend": "jabar-brain", "model": "Qwen3 (own)",
+                    "capability": capability, "response": text, "tried": tried}, tried
+    except Exception as e:
+        tried.append({"backend": "jabar-brain-openai", "status": f"error: {e}"})
+    # 2) Gradio Space queue API (HF ZeroGPU)
+    try:
+        job = _post_json(url + "/gradio_api/call/chat", {"data": [prompt, []]}, timeout=30)
+        eid = job.get("event_id")
+        req = urllib.request.Request(url + f"/gradio_api/call/chat/{eid}")
+        with urllib.request.urlopen(req, timeout=120) as r:
+            for line in r.read().decode().splitlines():
+                if line.startswith("data:"):
+                    data = json.loads(line[5:])
+                    text = data[0] if isinstance(data, list) and data else ""
+                    if str(text).strip():
+                        return {"mode": "live", "backend": "jabar-brain-hf",
+                                "model": "Qwen3-4B ZeroGPU (own)", "capability": capability,
+                                "response": str(text), "tried": tried}, tried
+    except Exception as e:
+        tried.append({"backend": "jabar-brain-hf", "status": f"error: {e}"})
+    return None, tried
+
+def execute(registry, plan, prompt, environ=None):
+    """Own brain first (no key), optional cloud keys, local, honest mock."""
+    from .registry import get
+    from .providers import try_cloud
+    own, tried = try_own_brain(prompt, plan["capability"], environ)
+    if own:
+        return own
+    cloud, cloud_tried = try_cloud(prompt, plan["capability"], environ)
+    tried += cloud_tried
+    if cloud:
+        return cloud
     for bid in plan["backends"]:
         comp = get(registry, bid)
         if not comp or comp["endpoint"] == "-":
@@ -80,8 +121,9 @@ def execute(registry, plan, prompt):
     return {"mode": "mock", "backend": None, "model": plan["model"],
             "capability": plan["capability"],
             "response": _mock_response(plan, prompt), "tried": tried,
-            "note": "No backend running. Start one with the hint in 'tried', "
-                    "then this same request runs for real. No API key needed."}
+            "note": "عقل جبّار الخاص غير موصول بعد: شغّل termux/jabar-brain.sh "
+                    "على هاتفك أو انشر hf-space على Hugging Face، ثم ضع رابطه في "
+                    "JABAR_BRAIN_URL. بلا أي مفتاح API."}
 
 def _ollama_model(plan):
     return {"jais3": "qwen3:8b", "qwen3": "qwen3:8b", "deepseek": "deepseek-r1:8b",
@@ -102,4 +144,6 @@ def _mock_response(plan, prompt):
         return f"[JABAR mock] OpenCode/OpenHands with Qwen3 would implement: '{prompt}'"
     if cap == "agent":
         return f"[JABAR mock] LangGraph/CrewAI agent team would plan and execute: '{prompt}'"
-    return f"[JABAR mock] {plan['model']} via Ollama would answer: '{prompt}'"
+    return ("وضع تجريبي: جبّار شغال، لكن عقله الخاص غير موصول بعد. "
+            "شغّل عقل الهاتف (termux/jabar-brain.sh) أو انشر hf-space، "
+            "وسيجيبك بنموذجه المفتوح بلا أي مفتاح.")

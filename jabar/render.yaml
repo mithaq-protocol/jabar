@@ -5,3 +5,22 @@ services:
     plan: free
     buildCommand: echo ok
     startCommand: python3 -m jabar.cli serve --port $PORT
+    envVars:
+      # OWN brain (no key): HF Space / llama-server URL
+      - key: JABAR_BRAIN_URL
+        sync: false
+      # Optional cloud brain keys — set VALUES in Render dashboard only
+      # (service -> Environment). sync:false = never stored in git.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      # Optional model overrides (leave unset for defaults)
+      - key: GEMINI_MODEL
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: OPENROUTER_MODEL
+        sync: false
