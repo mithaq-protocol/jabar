@@ -4,7 +4,7 @@ from pathlib import Path
 
 class Memory:
     def __init__(self, path=":memory:"):
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.executescript("""
         CREATE TABLE IF NOT EXISTS memories(id INTEGER PRIMARY KEY, kind TEXT, text TEXT, source TEXT, ts REAL);
         CREATE TABLE IF NOT EXISTS people(name TEXT PRIMARY KEY, notes TEXT);

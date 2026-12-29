@@ -7,6 +7,20 @@ from .router import route
 from .backends import execute, health
 from .providers import configured_providers
 from .prompts import registry as prompt_registry, compose
+from .swarm import run_swarm
+from .tools import run_tool, TOOLS
+from .memory import Memory
+from .semantic import SemanticIndex
+from .scheduler import Scheduler
+from .approvals import Approvals
+from .voice import voice_status
+from .mithaq_trust import risk_check
+from .personas import PERSONAS
+
+MEMORY = Memory(os.environ.get("JABAR_MEMORY_DB", ":memory:"))
+SEMANTIC = SemanticIndex()
+SCHEDULER = Scheduler()
+APPROVALS = Approvals()
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = load_registry()
@@ -41,10 +55,22 @@ class Handler(BaseHTTPRequestHandler):
             comps = REGISTRY["components"]
             live = [c["id"] for c in comps if c["endpoint"] != "-" and health(c["endpoint"])]
             cloud = configured_providers()
-            return self._send(200, {"status": "ok", "name": "JABAR",
+            return self._send(200, {"status": "ok", "name": "JABAR", "version": "3.0",
                                     "components": len(comps), "live_backends": live,
                                     "cloud_providers": cloud,
                                     "brain": "live" if cloud or live else "mock"})
+        if self.path == "/v1/tools":
+            return self._send(200, {"tools": TOOLS})
+        if self.path == "/v1/personas":
+            return self._send(200, {"personas": PERSONAS})
+        if self.path == "/v1/voice/status":
+            return self._send(200, voice_status())
+        if self.path == "/v1/briefing":
+            return self._send(200, {"briefing": SCHEDULER.briefing(MEMORY, MEMORY)})
+        if self.path == "/v1/memory":
+            return self._send(200, {"goals": MEMORY.goals(),
+                                    "tracking": MEMORY.open_tracking(),
+                                    "semantic_docs": len(SEMANTIC)})
         if self.path == "/v1/prompts":
             return self._send(200, prompt_registry())
         if self.path == "/v1/components":
@@ -67,6 +93,32 @@ class Handler(BaseHTTPRequestHandler):
         prompt = str(data.get("prompt") or data.get("text") or "")
         if self.path == "/v1/prompt/compose":
             return self._send(200, {"prompt": compose(data.get("lang","ar"), data.get("actions",[]))})
+        if self.path == "/v1/swarm":
+            if not prompt:
+                return self._send(400, {"error": "prompt required"})
+            return self._send(200, run_swarm(REGISTRY, prompt,
+                                             include_coder=data.get("coder", True)))
+        if self.path.startswith("/v1/tools/"):
+            try:
+                return self._send(200, run_tool(self.path.rsplit("/",1)[1], data))
+            except Exception as e:
+                return self._send(400, {"error": str(e)})
+        if self.path == "/v1/mithaq/risk-check":
+            return self._send(200, risk_check(data))
+        if self.path == "/v1/memory/remember":
+            MEMORY.remember(prompt, data.get("kind","fact"))
+            SEMANTIC.add(f"mem-{len(SEMANTIC)+1}", prompt)
+            return self._send(200, {"ok": True})
+        if self.path == "/v1/memory/search":
+            return self._send(200, {"semantic": SEMANTIC.search(prompt, k=5),
+                                    "keyword": MEMORY.search(prompt)})
+        if self.path == "/v1/memory/goal":
+            return self._send(200, {"id": MEMORY.goal(prompt, data.get("next_action",""))})
+        if self.path == "/v1/memory/track":
+            return self._send(200, {"id": MEMORY.track(prompt, data.get("detail",""))})
+        if self.path == "/v1/approvals":
+            return self._send(200, APPROVALS.request(data.get("action",""),
+                                                     data.get("detail","")))
         if self.path == "/v1/route":
             return self._send(200, route(prompt, data.get("capability")))
         cap = CAP_ENDPOINTS.get(self.path)

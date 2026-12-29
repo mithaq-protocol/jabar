@@ -1,154 +1,164 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>جبّار JABAR</title>
+<title>جبّار JABAR v3</title>
 <style>
 :root{--bg:#0b1020;--card:#151b33;--card2:#0e1430;--gold:#f5b942;--teal:#2dd4bf;
 --text:#eef2ff;--muted:#9aa7c7;--border:#26305a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:
-radial-gradient(900px 500px at 50% -10%,#1b2650,var(--bg));color:var(--text);
-min-height:100dvh;display:flex;flex-direction:column}
-header{padding:22px 16px 6px;text-align:center}
-h1{margin:0;font-size:42px;letter-spacing:.5px}h1 span{color:var(--gold)}
-.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+radial-gradient(900px 500px at 50% -10%,#1b2650,var(--bg));color:var(--text);min-height:100dvh}
+header{padding:20px 16px 4px;text-align:center}
+h1{margin:0;font-size:42px}h1 span{color:var(--gold)}
+.sub{color:var(--muted);margin:6px 0 0}
 #brain{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;
 border:1px solid var(--border);background:var(--card);font-size:13px;color:var(--muted)}
-#brain.live{color:#06281f;background:var(--teal);border-color:var(--teal);font-weight:700}
-main{flex:1;width:100%;max-width:820px;margin:0 auto;padding:10px 14px 16px;
-display:flex;flex-direction:column}
-#chat{flex:1;overflow-y:auto;padding:8px 2px;display:flex;flex-direction:column;gap:12px}
+#brain.live{color:#06281f;background:var(--teal);font-weight:700}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 10px 4px;
+position:sticky;top:0;background:rgba(11,16,32,.85);backdrop-filter:blur(8px);z-index:5}
+nav button{background:var(--card);color:var(--text);border:1px solid var(--border);
+padding:9px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+nav button.on{background:var(--gold);color:#231a02;font-weight:700;border-color:var(--gold)}
+main{max-width:860px;margin:0 auto;padding:12px 14px 90px}
+section{display:none}section.on{display:block}
+#msgs{display:flex;flex-direction:column;gap:12px;padding:8px 2px}
 .msg{max-width:88%;padding:12px 16px;border-radius:18px;line-height:1.75;
-font-size:16px;white-space:pre-wrap;word-break:break-word;animation:in .25s ease}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
-.msg.user{align-self:flex-start;background:var(--gold);color:#231a02;
-border-bottom-right-radius:6px;font-weight:600}
-.msg.bot{align-self:flex-end;background:var(--card);border:1px solid var(--border);
-border-bottom-left-radius:6px}
-.msg.bot code{background:var(--card2);color:var(--teal);padding:1px 6px;border-radius:6px;
-font-family:ui-monospace,monospace;font-size:14px;direction:ltr;unicode-bidi:embed}
-.msg.bot pre{background:var(--card2);border:1px solid var(--border);border-radius:12px;
-padding:12px;overflow-x:auto;direction:ltr;text-align:left;white-space:pre}
-.msg.bot pre code{background:none;padding:0}
-.badge{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;
-font-size:12px;background:var(--card2);border:1px solid var(--border);color:var(--muted);
-direction:ltr}
-.badge.live{color:var(--teal);border-color:var(--teal)}
-.badge.mock{color:var(--gold);border-color:var(--gold)}
-.typing{display:inline-flex;gap:5px;padding:6px 2px}
-.typing i{width:8px;height:8px;border-radius:50%;background:var(--teal);
-animation:blink 1s infinite}
-.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-#examples{display:flex;flex-wrap:wrap;gap:8px;padding:10px 2px}
-.chip{background:var(--card);border:1px solid var(--border);color:var(--text);
-border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
-.chip:active{border-color:var(--gold);color:var(--gold)}
-#composer{display:flex;gap:10px;align-items:flex-end;background:var(--card);
-border:1px solid var(--border);border-radius:18px;padding:10px;
-position:sticky;bottom:10px}
-#q{flex:1;border:0;background:transparent;color:var(--text);font-size:16px;
-font-family:inherit;resize:none;max-height:140px;outline:none;line-height:1.6}
-#send{background:var(--gold);color:#231a02;border:0;border-radius:14px;
-padding:12px 24px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
-#send:disabled{opacity:.5}
-details{max-width:820px;width:100%;margin:0 auto;padding:0 14px 26px;color:var(--muted)}
-summary{cursor:pointer;padding:8px 2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-.comp{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:13px}
-.comp b{color:var(--gold)}
-@media(max-width:560px){h1{font-size:34px}.msg{max-width:94%;font-size:15.5px}}
+white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-start;background:var(--gold);color:#231a02;font-weight:600}
+.msg.bot{align-self:flex-end;background:var(--card);border:1px solid var(--border)}
+.badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;
+font-size:12px;background:var(--card2);border:1px solid var(--border);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;
+padding:16px;margin:12px 0;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.card h3{margin:0 0 8px;color:var(--teal)}
+textarea,input,select{width:100%;background:var(--card2);color:var(--text);
+border:1px solid var(--border);border-radius:14px;padding:12px;font-size:16px;font-family:inherit}
+.btn{background:var(--gold);color:#231a02;border:0;padding:12px 26px;border-radius:999px;
+font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:var(--card);color:var(--muted);border:1px solid var(--border);
+border-radius:999px;padding:7px 14px;cursor:pointer}
+#composer{position:fixed;bottom:0;left:0;right:0;background:rgba(11,16,32,.92);
+backdrop-filter:blur(8px);padding:10px}
+#composer .row{max-width:860px;margin:0 auto;display:flex;gap:8px}
+#composer textarea{flex:1;resize:none;max-height:120px}
+#composer button{background:var(--gold);border:0;border-radius:14px;padding:0 26px;
+font-size:17px;font-weight:700;cursor:pointer;color:#231a02}
+img.out{max-width:100%;border-radius:12px;margin-top:10px}
+small{color:var(--muted)}
 </style></head><body>
-<header>
-<h1>جبّار <span>JABAR</span></h1>
-<p class="sub">عقل واحد، 118 متخصصاً — اسأل، برمج، ابحث، ابنِ.</p>
-<span id="brain">جارٍ فحص العقل…</span>
-</header>
+<header><h1>جبّار <span>JABAR</span></h1>
+<p class="sub">عقل واحد، 118 متخصصاً — منافس مفتوح بلا مفاتيح</p>
+<span id="brain">جارٍ فحص العقل…</span></header>
+<nav>
+<button data-t="chat" class="on">💬 محادثة</button>
+<button data-t="swarm">🐝 السرب</button>
+<button data-t="tools">🛠️ الأدوات</button>
+<button data-t="memory">🧠 الذاكرة</button>
+<button data-t="comps">🧩 المكونات</button>
+</nav>
 <main>
-<div id="chat"></div>
-<div id="examples"></div>
-<div id="composer">
-<textarea id="q" rows="1" placeholder="اسأل جبّار أي شيء…"></textarea>
-<button id="send">اسأل</button>
-</div>
+<section id="chat" class="on">
+<div class="chips" id="chips"></div>
+<div id="msgs"></div>
+</section>
+<section id="swarm">
+<div class="card"><h3>سرب الوكلاء</h3>مخطط ← باحث ← مبرمج ← ناقد ← مراجع، مع درجات جودة لكل دور.
+<textarea id="swarmTask" rows="3" placeholder="مهمة كبيرة للسرب…"></textarea>
+<button class="btn" id="swarmBtn">شغّل السرب</button>
+<div id="swarmOut"></div></div>
+</section>
+<section id="tools">
+<div class="card"><h3>أدوات حقيقية بلا مفاتيح</h3>
+<select id="toolName">
+<option value="code">تنفيذ كود معزول</option>
+<option value="csv_stats">تحليل CSV</option>
+<option value="chart">رسم بياني من CSV</option>
+<option value="qr">رمز QR</option>
+<option value="docx">مستند Word</option>
+<option value="web_search">بحث ويب (SearXNG)</option>
+</select>
+<textarea id="toolIn" rows="4" placeholder="الكود / CSV / النص…"></textarea>
+<button class="btn" id="toolBtn">نفّذ</button>
+<div id="toolOut"></div></div>
+<div class="card"><h3>فحص ثقة ميثاق قبل أي صفقة وكيل</h3>
+<input id="dealAmt" type="number" placeholder="المبلغ">
+<input id="dealCap" type="number" placeholder="سقف التفويض" style="margin-top:8px">
+<button class="btn" id="dealBtn">افحص الصفقة</button>
+<div id="dealOut"></div></div>
+</section>
+<section id="memory">
+<div class="card"><h3>ذاكرة دلالية عربية/إنجليزية</h3>
+<textarea id="memIn" rows="2" placeholder="تذكّر هذا… أو ابحث في الذاكرة"></textarea>
+<button class="btn" id="memSave">احفظ</button>
+<button class="btn" id="memSearch">ابحث</button>
+<button class="btn" id="briefBtn">الموجز الصباحي</button>
+<div id="memOut"></div></div>
+</section>
+<section id="comps"><div class="card" id="compList">جارٍ التحميل…</div></section>
 </main>
-<details><summary>المكوّنات الـ118</summary><div class="grid" id="comps"></div></details>
+<div id="composer"><div class="row">
+<textarea id="q" rows="1" placeholder="اسأل جبّار…"></textarea>
+<button id="send">اسأل</button></div></div>
 <script>
-const chat=document.getElementById('chat'),q=document.getElementById('q'),
-send=document.getElementById('send');
-const EXAMPLES=['من أنت؟','اكتب كود بايثون يحسب الأعداد الأولية',
-'اشرح لي الذكاء الاصطناعي ببساطة','اعطني خطة مشروع تطبيق عربي',
-'ما هي عاصمة ليبيا؟'];
-
-function renderRich(el,text){
-  // Safe mini-markdown: ```code blocks```, `inline code`, **bold**. Text nodes only.
-  const blocks=String(text).split(/```(?:\w*)\n?/);
-  blocks.forEach((block,i)=>{
-    if(i%2===1){const pre=document.createElement('pre');
-      const code=document.createElement('code');code.textContent=block.replace(/\n$/,'');
-      pre.appendChild(code);el.appendChild(pre);return;}
-    block.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).forEach(part=>{
-      if(!part)return;
-      if(part.startsWith('**')){const b=document.createElement('b');
-        b.textContent=part.slice(2,-2);el.appendChild(b);}
-      else if(part.startsWith('`')){const c=document.createElement('code');
-        c.textContent=part.slice(1,-1);el.appendChild(c);}
-      else el.appendChild(document.createTextNode(part));
-    });
-  });
-}
-function bubble(cls){const d=document.createElement('div');d.className='msg '+cls;
-  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
-function addUser(text){const d=bubble('user');d.textContent=text;}
-function addBot(data){
-  const d=bubble('bot');
-  renderRich(d,data.response||'لا رد.');
-  const badge=document.createElement('span');
-  const live=data.mode==='live';
-  badge.className='badge '+(live?'live':'mock');
-  badge.textContent=live?('● '+(data.backend||'')+' · '+(data.model||''))
-                        :'○ وضع تجريبي — العقل غير موصول';
-  d.appendChild(document.createElement('br'));d.appendChild(badge);
-  chat.scrollTop=chat.scrollHeight;
-}
-async function ask(text){
-  text=(text||q.value).trim();if(!text)return;
-  addUser(text);q.value='';q.style.height='auto';send.disabled=true;
-  const wait=bubble('bot');
-  wait.innerHTML='<span class="typing"><i></i><i></i><i></i></span> جبّار يفكّر…';
-  try{
-    const r=await fetch('/v1/ask',{method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({prompt:text})});
-    const data=await r.json();wait.remove();
-    if(!r.ok)addBot({response:'حدث خطأ: '+(data.error||r.status),mode:'mock'});
-    else addBot(data);
-  }catch(e){wait.remove();
-    addBot({response:'تعذّر الاتصال بالخادم. الخدمة المجانية قد تكون نائمة — أعد المحاولة بعد دقيقة.',mode:'mock'});}
-  send.disabled=false;q.focus();
-}
-send.onclick=()=>ask();
-q.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
-q.addEventListener('input',()=>{q.style.height='auto';
-  q.style.height=Math.min(q.scrollHeight,140)+'px';});
-const ex=document.getElementById('examples');
-EXAMPLES.forEach(t=>{const b=document.createElement('button');b.className='chip';
-  b.textContent=t;b.onclick=()=>ask(t);ex.appendChild(b);});
-addBot({response:'أهلاً بك في **جبّار**. اسألني أي شيء، أو جرّب أحد الأمثلة تحت.',
-        mode:'live',backend:'JABAR',model:'ready'});
-fetch('/health').then(r=>r.json()).then(d=>{
-  const el=document.getElementById('brain');
-  if(d.brain==='live'){el.className='live';
-    el.textContent='● العقل حي: '+((d.cloud_providers||[]).join(' + ')||'محلي');}
-  else el.textContent='○ وضع تجريبي — أضف GEMINI_API_KEY في Render لتفعيل العقل';
-}).catch(()=>{document.getElementById('brain').textContent='الخدمة تستيقظ…';});
-fetch('/v1/components').then(r=>r.json()).then(d=>{
-  const grid=document.getElementById('comps');
-  d.components.forEach(c=>{const div=document.createElement('div');
-    div.className='comp';const b=document.createElement('b');b.textContent=c.name;
-    div.append(b,document.createElement('br'),
-      document.createTextNode(c.category+' · '+c.license_flag));
-    grid.appendChild(div);});
-}).catch(()=>{});
+const $=id=>document.getElementById(id);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
+ b.classList.add("on");$(b.dataset.t).classList.add("on");
+ $("composer").style.display=b.dataset.t==="chat"?"block":"none";});
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",
+ headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ return r.json();}
+function bubble(text,cls){const d=document.createElement("div");
+ d.className="msg "+cls;d.textContent=text;
+ $("msgs").appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
+async function ask(q){if(!q.trim())return;bubble(q,"user");
+ const wait=bubble("جبّار يفكّر…","bot");
+ try{const r=await api("/v1/ask",{prompt:q});
+  wait.textContent=r.response||JSON.stringify(r);
+  const s=document.createElement("span");s.className="badge";
+  s.textContent=(r.mode==="live"?"● ":"○ ")+(r.backend||"تجريبي")+" · "+(r.model||"");
+  wait.appendChild(document.createElement("br"));wait.appendChild(s);
+ }catch(e){wait.textContent="خطأ اتصال: "+e;}}
+$("send").onclick=()=>{ask($("q").value);$("q").value="";};
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){
+ e.preventDefault();$("send").click();}});
+["من أنت؟","اكتب كود بايثون لحساب الأعداد الأولية","ما هي عاصمة ليبيا؟",
+ "اشرح ميثاق ببساطة","خطط لمشروع تطبيق"].forEach(t=>{
+ const b=document.createElement("button");b.textContent=t;
+ b.onclick=()=>ask(t);$("chips").appendChild(b);});
+$("swarmBtn").onclick=async()=>{const out=$("swarmOut");out.textContent="السرب يعمل…";
+ const r=await api("/v1/swarm",{prompt:$("swarmTask").value});
+ out.textContent="";(r.steps||[]).forEach(s=>{const c=document.createElement("div");
+  c.className="card";const h=document.createElement("h3");
+  h.textContent=s.role_ar+" ("+s.role+") · جودة "+s.quality+" · "+s.mode;
+  c.appendChild(h);c.appendChild(document.createTextNode(s.output));out.appendChild(c);});
+ if(r.note){const n=document.createElement("small");n.textContent=r.note;out.appendChild(n);}};
+$("toolBtn").onclick=async()=>{const name=$("toolName").value,v=$("toolIn").value;
+ const args=name==="code"?{code:v}:name==="qr"?{text:v}:name==="web_search"?{query:v}
+  :name==="docx"?{title:"JABAR",paragraphs:[v]}:{csv:v};
+ const r=await api("/v1/tools/"+name,args);const out=$("toolOut");out.textContent="";
+ if(r.png_b64){const img=document.createElement("img");img.className="out";
+  img.src="data:image/png;base64,"+r.png_b64;out.appendChild(img);}
+ const pre=document.createElement("div");pre.className="card";
+ pre.textContent=JSON.stringify(r,(k,val)=>k.endsWith("_b64")?"<binary>":val,2);
+ out.appendChild(pre);};
+$("dealBtn").onclick=async()=>{const r=await api("/v1/mithaq/risk-check",
+ {amount:+$("dealAmt").value||0,mandate_cap:+$("dealCap").value||null});
+ $("dealOut").textContent="الحكم: "+r.verdict+" · خطر "+r.risk_score+
+  (r.reasons.length?"\n"+r.reasons.join("\n"):"");};
+$("memSave").onclick=async()=>{await api("/v1/memory/remember",{prompt:$("memIn").value});
+ $("memOut").textContent="تم الحفظ في ذاكرة جبّار ✓";};
+$("memSearch").onclick=async()=>{const r=await api("/v1/memory/search",
+ {prompt:$("memIn").value});
+ $("memOut").textContent=(r.semantic||[]).map(x=>x.text+" ("+x.score+")").join("\n")
+  ||"لا نتائج بعد — احفظ شيئاً أولاً.";};
+$("briefBtn").onclick=async()=>{const r=await api("/v1/briefing");
+ $("memOut").textContent=r.briefing;};
+api("/health").then(h=>{const b=$("brain");
+ b.textContent=h.brain==="live"?"● العقل حي":"○ وضع تجريبي — وصّل عقل جبّار الخاص";
+ b.className=h.brain==="live"?"live":"";});
+api("/v1/components").then(r=>{$("compList").textContent=
+ r.components.map(c=>c.id+" · "+c.category+" · "+c.license_flag).join("\n");});
+bubble("أهلاً، أنا جبّار — ذكاؤك المفتوح الخاص. اسألني، أو شغّل السرب، أو جرّب الأدوات.","bot");
 </script></body></html>
