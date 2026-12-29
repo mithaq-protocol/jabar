@@ -53,3 +53,9 @@ JABAR-1 في `docs/ROADMAP_JABAR1.md`.
   (سقف تفويض/انتهاء/فئة/تعامل ذاتي/درجة ثقة) محلياً أو عبر Mithaq Verify الحي.
 - **لوحة v3**: تبويبات محادثة/سرب/أدوات/ذاكرة/مكونات، عربية RTL للهاتف.
 - مقارنة صادقة ضد Muse/ChatGPT/Gemini/Zaka في `BENCHMARK_V3.md`.
+
+## عقل Databricks التجريبي (رصيد حتى 400$ / 28 يوماً)
+1. سجّل في https://login.databricks.com/signup — يفضل بريد عمل أو نطاق تملكه؛ التجربة بلا بطاقة دفع حسب العرض، وتحقق من الرصيد في Manage Trial داخل مساحة العمل.
+2. من إعدادات المطور أنشئ Access Token بصلاحية 28 يوماً وامنح ai-gateway صلاحيات Full Access (Read + Write).
+3. في Render ← خدمة jabar ← Environment ضع: `DATABRICKS_HOST` (رابط مساحة العمل)، `DATABRICKS_TOKEN` (الرمز — في Render فقط، لا تبعثه في المحادثة أبداً)، واختيارياً `DATABRICKS_MODEL`.
+4. النماذج المتاحة حسب العرض: GPT OSS وQwen وLlama 4 وLlama 3.3 وGemma 3 — اسم النموذج الافتراضي قابل للتغيير بـ`DATABRICKS_MODEL` إن اختلف اسم نقطة النهاية في مساحتك.

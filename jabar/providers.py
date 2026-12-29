@@ -4,8 +4,11 @@ Configure any of (never commit a real key to code or chat):
   GEMINI_API_KEY      -> Google Gemini Flash
   GROQ_API_KEY        -> Groq (Llama)
   OPENROUTER_API_KEY  -> OpenRouter (free models)
-Optional model overrides: GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL.
-Optional order: JABAR_PROVIDER_ORDER=gemini,groq,openrouter
+  DATABRICKS_HOST + DATABRICKS_TOKEN -> Databricks AI Gateway
+    (trial credits; token from workspace Developer Settings, env only)
+Optional model overrides: GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL,
+  DATABRICKS_MODEL.
+Optional order: JABAR_PROVIDER_ORDER=databricks,gemini,groq,openrouter
 """
 import json, os, urllib.request, urllib.error
 
@@ -17,6 +20,11 @@ SYSTEM_PROMPT = (
 )
 
 PROVIDERS = {
+    "databricks": {
+        "env_key": "DATABRICKS_TOKEN", "env_model": "DATABRICKS_MODEL",
+        "default_model": "databricks-qwen3-next-80b-a3b-instruct",
+        "label": "Databricks AI Gateway", "env_host": "DATABRICKS_HOST",
+    },
     "gemini": {
         "env_key": "GEMINI_API_KEY", "env_model": "GEMINI_MODEL",
         "default_model": "gemini-3.5-flash", "label": "Gemini Flash",
@@ -41,7 +49,7 @@ def _environ(environ):
 
 def provider_order(environ=None):
     env = _environ(environ)
-    raw = env.get("JABAR_PROVIDER_ORDER", "gemini,groq,openrouter")
+    raw = env.get("JABAR_PROVIDER_ORDER", "databricks,gemini,groq,openrouter")
     order = [p.strip().lower() for p in raw.split(",") if p.strip().lower() in PROVIDERS]
     return order or list(PROVIDERS)
 
@@ -49,8 +57,15 @@ def provider_order(environ=None):
 def configured_providers(environ=None):
     """Names of providers that have a key in env, in try-order. No key values."""
     env = _environ(environ)
-    return [name for name in provider_order(env)
-            if (env.get(PROVIDERS[name]["env_key"]) or "").strip()]
+    out = []
+    for name in provider_order(env):
+        cfg = PROVIDERS[name]
+        if not (env.get(cfg["env_key"]) or "").strip():
+            continue
+        if cfg.get("env_host") and not (env.get(cfg["env_host"]) or "").strip():
+            continue  # Databricks needs workspace host + token
+        out.append(name)
+    return out
 
 
 def provider_model(name, environ=None):
@@ -95,7 +110,15 @@ def call_provider(name, prompt, environ=None):
     if not key:
         raise ValueError(f"{name} not configured")
     model = provider_model(name, env)
-    if name == "gemini":
+    if name == "databricks":
+        host = (env.get("DATABRICKS_HOST") or "").strip().rstrip("/")
+        if not host:
+            raise ValueError("databricks host not configured")
+        if not host.startswith(("https://", "http://")):
+            host = "https://" + host
+        text = call_openai_chat(
+            f"{host}/ai-gateway/mlflow/v1/chat/completions", key, model, prompt)
+    elif name == "gemini":
         text = call_gemini(key, model, prompt)
     elif name == "groq":
         text = call_openai_chat(

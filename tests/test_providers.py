@@ -113,3 +113,45 @@ class TestExecuteIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestDatabricks(unittest.TestCase):
+    def test_requires_host_and_token(self):
+        self.assertEqual(providers.configured_providers(
+            {"DATABRICKS_TOKEN": FAKE}), [])
+        self.assertEqual(providers.configured_providers(
+            {"DATABRICKS_HOST": "ws.example.com"}), [])
+        self.assertEqual(providers.configured_providers(
+            {"DATABRICKS_HOST": "ws.example.com", "DATABRICKS_TOKEN": FAKE}),
+            ["databricks"])
+
+    def test_gateway_call_token_header_only(self):
+        seen = {}
+        def fake_post(url, payload, headers=None, timeout=90):
+            seen.update(url=url, payload=payload, headers=headers)
+            return openai_reply("رد داتابريكس")
+        env = {"DATABRICKS_HOST": "https://ws.example.com/",
+               "DATABRICKS_TOKEN": FAKE}
+        with mock.patch.object(providers, "_post_json", fake_post):
+            result, _ = providers.try_cloud("من أنت؟", "chat", env)
+        self.assertEqual(result["backend"], "databricks")
+        self.assertEqual(result["response"], "رد داتابريكس")
+        self.assertEqual(seen["url"],
+            "https://ws.example.com/ai-gateway/mlflow/v1/chat/completions")
+        self.assertEqual(seen["headers"]["Authorization"], f"Bearer {FAKE}")
+        self.assertNotIn(FAKE, seen["url"] + str(result))
+        self.assertEqual(seen["payload"]["model"],
+                         "databricks-qwen3-next-80b-a3b-instruct")
+
+    def test_error_sanitized_and_fallback(self):
+        def fake_post(url, payload, headers=None, timeout=90):
+            if "ai-gateway" in url:
+                raise urllib.error.HTTPError(url, 401, "bad token", None, None)
+            return gemini_reply("بديل")
+        env = {"DATABRICKS_HOST": "ws.example.com", "DATABRICKS_TOKEN": FAKE,
+               "GEMINI_API_KEY": FAKE}
+        with mock.patch.object(providers, "_post_json", fake_post):
+            result, tried = providers.try_cloud("مرحبا", "chat", env)
+        self.assertEqual(result["backend"], "gemini")
+        self.assertEqual(tried, [{"backend": "databricks",
+                                  "status": "error: http 401"}])
+        self.assertNotIn(FAKE, str(result) + str(tried))
