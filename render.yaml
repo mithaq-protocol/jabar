@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: jabar
+    runtime: python
+    plan: free
+    buildCommand: echo ok
+    startCommand: python3 -m jabar.cli serve --port $PORT
