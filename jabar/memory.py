@@ -21,6 +21,15 @@ class Memory:
             s=sum(1 for w in words if w.lower() in text.lower())
             if s: scored.append((s,kind,text,source))
         return [{"kind":k,"text":t,"source":s} for _,k,t,s in sorted(scored,reverse=True)[:limit]]
+    def recent(self, limit=10):
+        return [{"kind":k,"text":t,"source":src} for k,t,src in
+                self.db.execute("SELECT kind,text,source FROM memories ORDER BY ts DESC LIMIT ?",(limit,))]
+    def counts(self):
+        q=lambda sql: self.db.execute(sql).fetchone()[0]
+        return {"memories": q("SELECT COUNT(*) FROM memories"),
+                "people": q("SELECT COUNT(*) FROM people"),
+                "goals": q("SELECT COUNT(*) FROM goals WHERE status='active'"),
+                "tracking": q("SELECT COUNT(*) FROM tracking WHERE status='open'")}
     def forget(self, query):
         cur=self.db.execute("DELETE FROM memories WHERE text LIKE ?",("%"+query+"%",)); self.db.commit(); return cur.rowcount
     def person(self, name, notes=None):

@@ -5,17 +5,18 @@ from pathlib import Path
 from .registry import load_registry
 from .router import route
 from .backends import execute, health
-from .providers import configured_providers
+from .providers import configured_providers, brain_status
 from .prompts import registry as prompt_registry, compose
 from .swarm import run_swarm
-from .tools import run_tool, TOOLS
+from .tools import run_tool, TOOLS, TOOL_META
 from .memory import Memory
 from .semantic import SemanticIndex
 from .scheduler import Scheduler
 from .approvals import Approvals
 from .voice import voice_status
 from .mithaq_trust import risk_check
-from .personas import PERSONAS
+from .personas import PERSONAS, list_personas, normalize_persona
+from .examples import EXAMPLE_FLOWS
 
 MEMORY = Memory(os.environ.get("JABAR_MEMORY_DB", ":memory:"))
 SEMANTIC = SemanticIndex()
@@ -55,14 +56,26 @@ class Handler(BaseHTTPRequestHandler):
             comps = REGISTRY["components"]
             live = [c["id"] for c in comps if c["endpoint"] != "-" and health(c["endpoint"])]
             cloud = configured_providers()
-            return self._send(200, {"status": "ok", "name": "JABAR", "version": "3.0",
+            own = bool((os.environ.get("JABAR_BRAIN_URL") or "").strip())
+            status = brain_status(own_brain=own)
+            if not status["active"] and live:
+                status["mode"] = "live"
+                status["active"] = {"name": live[0], "label": live[0], "model": "local"}
+            return self._send(200, {"status": "ok", "name": "JABAR", "version": "4.0",
                                     "components": len(comps), "live_backends": live,
                                     "cloud_providers": cloud,
-                                    "brain": "live" if cloud or live else "mock"})
+                                    "brain_status": status,
+                                    "brain": "live" if cloud or live or own else "mock"})
+        if self.path == "/v1/brain":
+            own = bool((os.environ.get("JABAR_BRAIN_URL") or "").strip())
+            return self._send(200, brain_status(own_brain=own))
+        if self.path == "/v1/examples":
+            return self._send(200, {"examples": EXAMPLE_FLOWS})
         if self.path == "/v1/tools":
-            return self._send(200, {"tools": TOOLS})
+            return self._send(200, {"tools": TOOLS, "meta": TOOL_META})
         if self.path == "/v1/personas":
-            return self._send(200, {"personas": PERSONAS})
+            return self._send(200, {"personas": PERSONAS, "list": list_personas(),
+                                    "default": "fusha"})
         if self.path == "/v1/voice/status":
             return self._send(200, voice_status())
         if self.path == "/v1/briefing":
@@ -70,6 +83,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/v1/memory":
             return self._send(200, {"goals": MEMORY.goals(),
                                     "tracking": MEMORY.open_tracking(),
+                                    "recent": MEMORY.recent(10),
+                                    "counts": MEMORY.counts(),
                                     "semantic_docs": len(SEMANTIC)})
         if self.path == "/v1/prompts":
             return self._send(200, prompt_registry())
@@ -129,7 +144,8 @@ class Handler(BaseHTTPRequestHandler):
         if not prompt:
             return self._send(400, {"error": "prompt required"})
         plan = route(prompt, cap)
-        return self._send(200, execute(REGISTRY, plan, prompt))
+        return self._send(200, execute(REGISTRY, plan, prompt,
+                                       persona=data.get("persona")))
 
 def serve(host="0.0.0.0", port=8090):
     print(f"JABAR gateway on http://{host}:{port}  (dashboard at /)")

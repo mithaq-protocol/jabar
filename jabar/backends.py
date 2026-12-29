@@ -82,16 +82,28 @@ def try_own_brain(prompt, capability, environ=None):
         tried.append({"backend": "jabar-brain-hf", "status": f"error: {e}"})
     return None, tried
 
-def execute(registry, plan, prompt, environ=None):
-    """Own brain first (no key), optional cloud keys, local, honest mock."""
+def execute(registry, plan, prompt, environ=None, persona=None):
+    """Own brain first (no key), optional cloud keys, local, honest mock.
+
+    persona: optional key from personas.PERSONAS; its instruction is
+    prepended for own/local brains and merged into the cloud system
+    prompt. Unknown personas fall back to fusha.
+    """
     from .registry import get
-    from .providers import try_cloud
+    from .providers import try_cloud, SYSTEM_PROMPT
+    from .personas import PERSONAS, normalize_persona, persona_prompt
+    persona = normalize_persona(persona) if persona else None
+    if persona:
+        prompt = f"[شخصية جبّار: {PERSONAS[persona]['name']}] {persona_prompt(persona)}\n{prompt}"
     own, tried = try_own_brain(prompt, plan["capability"], environ)
     if own:
+        own["persona"] = persona
         return own
-    cloud, cloud_tried = try_cloud(prompt, plan["capability"], environ)
+    cloud, cloud_tried = try_cloud(prompt, plan["capability"], environ,
+                                   system=(SYSTEM_PROMPT + " " + persona_prompt(persona)) if persona else None)
     tried += cloud_tried
     if cloud:
+        cloud["persona"] = persona
         return cloud
     for bid in plan["backends"]:
         comp = get(registry, bid)
@@ -113,14 +125,16 @@ def execute(registry, plan, prompt, environ=None):
                 return {"mode": "routed", "backend": bid, "model": plan["model"],
                         "capability": plan["capability"],
                         "job": {"prompt": prompt, "endpoint": comp["endpoint"]},
-                        "tried": tried}
+                        "persona": persona, "tried": tried}
             return {"mode": "live", "backend": bid, "model": plan["model"],
-                    "capability": plan["capability"], "response": text, "tried": tried}
+                    "capability": plan["capability"], "response": text,
+                    "persona": persona, "tried": tried}
         except Exception as e:
             tried.append({"backend": bid, "status": f"error: {e}"})
     return {"mode": "mock", "backend": None, "model": plan["model"],
             "capability": plan["capability"],
-            "response": _mock_response(plan, prompt), "tried": tried,
+            "response": _mock_response(plan, prompt), "persona": persona,
+            "tried": tried,
             "note": "عقل جبّار الخاص غير موصول بعد: شغّل termux/jabar-brain.sh "
                     "على هاتفك أو انشر hf-space على Hugging Face، ثم ضع رابطه في "
                     "JABAR_BRAIN_URL. بلا أي مفتاح API."}

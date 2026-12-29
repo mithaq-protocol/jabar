@@ -99,8 +99,8 @@ class TestGatewayV3(unittest.TestCase):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{path}",
                                     timeout=10) as r:
             return json.loads(r.read())
-    def test_health_v3(self):
-        self.assertEqual(self._get("/health")["version"], "3.0")
+    def test_health_version(self):
+        self.assertEqual(self._get("/health")["version"], "4.0")
     def test_swarm_endpoint(self):
         r = self._post("/v1/swarm", {"prompt": "خطة تسويق"})
         self.assertEqual(len(r["steps"]), 5)

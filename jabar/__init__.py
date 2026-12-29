@@ -1,2 +1,2 @@
-"""JABAR — unified open AI platform. One brain, thirty specialists."""
-__version__ = "0.1.0"
+"""JABAR — unified open AI platform. One brain, 118 specialists."""
+__version__ = "4.0.0"

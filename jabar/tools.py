@@ -76,3 +76,25 @@ def file_analyze(filename, content):
         out["arabic_ratio"] = round(
             sum(1 for c in content if "\u0600" <= c <= "\u06FF") / max(len(content), 1), 3)
     return out
+
+
+TOOL_META = [
+    {"name": "code", "label_ar": "تنفيذ كود معزول", "input": "code",
+     "hint_ar": "كود بايثون آمن (بلا import os)", "example": "print(sum(range(101)))"},
+    {"name": "csv_stats", "label_ar": "تحليل CSV", "input": "csv",
+     "hint_ar": "CSV بسطر عناوين", "example": "city,sales\nTripoli,10\nBenghazi,7\nMisrata,5"},
+    {"name": "chart", "label_ar": "رسم بياني من CSV", "input": "csv",
+     "hint_ar": "عمود أسماء + عمود أرقام", "example": "city,sales\nTripoli,10\nBenghazi,7\nMisrata,5"},
+    {"name": "docx", "label_ar": "مستند Word", "input": "text",
+     "hint_ar": "نص المستند", "example": "تقرير جبّار: ملخص تنفيذي للمشروع."},
+    {"name": "xlsx", "label_ar": "جدول Excel", "input": "csv",
+     "hint_ar": "صفوف CSV تتحول لجدول", "example": "city,sales\nTripoli,10\nBenghazi,7"},
+    {"name": "pptx", "label_ar": "عرض PowerPoint", "input": "text",
+     "hint_ar": "سطر لكل شريحة: عنوان | نقطة", "example": "جبّار | عقل واحد و118 متخصصاً\nميثاق | ثقة قبل أي صفقة"},
+    {"name": "qr", "label_ar": "رمز QR", "input": "text",
+     "hint_ar": "نص أو رابط (حتى 106 بايت)", "example": "https://jabar.onrender.com"},
+    {"name": "web_search", "label_ar": "بحث ويب (SearXNG)", "input": "query",
+     "hint_ar": "يحتاج SEARXNG_URL وإلا وضع تجريبي صريح", "example": "Mithaq trust protocol agents"},
+    {"name": "file_analyze", "label_ar": "تحليل ملف نصي/CSV/JSON", "input": "text",
+     "hint_ar": "الصق محتوى الملف", "example": "مرحبا بالعالم من جبّار"},
+]

@@ -1,25 +1,32 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>جبّار JABAR v3</title>
+<title>جبّار JABAR v4</title>
 <style>
 :root{--bg:#0b1020;--card:#151b33;--card2:#0e1430;--gold:#f5b942;--teal:#2dd4bf;
---text:#eef2ff;--muted:#9aa7c7;--border:#26305a}
+--red:#f87171;--amber:#fbbf24;--text:#eef2ff;--muted:#9aa7c7;--border:#26305a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:
 radial-gradient(900px 500px at 50% -10%,#1b2650,var(--bg));color:var(--text);min-height:100dvh}
 header{padding:20px 16px 4px;text-align:center}
 h1{margin:0;font-size:42px}h1 span{color:var(--gold)}
 .sub{color:var(--muted);margin:6px 0 0}
-#brain{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;
-border:1px solid var(--border);background:var(--card);font-size:13px;color:var(--muted)}
-#brain.live{color:#06281f;background:var(--teal);font-weight:700}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 10px 4px;
-position:sticky;top:0;background:rgba(11,16,32,.85);backdrop-filter:blur(8px);z-index:5}
-nav button{background:var(--card);color:var(--text);border:1px solid var(--border);
-padding:9px 18px;border-radius:999px;font-size:15px;cursor:pointer}
+#brain{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;
+border:1px solid var(--border);background:var(--card);font-size:13px;color:var(--muted);
+max-width:94vw;overflow-wrap:anywhere}
+#brain.live{color:#06281f;background:var(--teal);font-weight:700;border-color:var(--teal)}
+#providers{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px;padding:0 10px}
+#providers span{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);
+color:var(--muted);background:var(--card2)}
+#providers span.on{color:var(--teal);border-color:var(--teal)}
+nav{display:flex;gap:8px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;
+padding:14px 10px 8px;position:sticky;top:0;background:rgba(11,16,32,.88);
+backdrop-filter:blur(8px);z-index:5;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:var(--card);color:var(--text);border:1px solid var(--border);
+padding:9px 16px;border-radius:999px;font-size:15px;cursor:pointer}
 nav button.on{background:var(--gold);color:#231a02;font-weight:700;border-color:var(--gold)}
-main{max-width:860px;margin:0 auto;padding:12px 14px 90px}
+main{max-width:860px;margin:0 auto;padding:12px 14px 110px}
 section{display:none}section.on{display:block}
 #msgs{display:flex;flex-direction:column;gap:12px;padding:8px 2px}
 .msg{max-width:88%;padding:12px 16px;border-radius:18px;line-height:1.75;
@@ -31,134 +38,352 @@ font-size:12px;background:var(--card2);border:1px solid var(--border);color:var(
 .card{background:var(--card);border:1px solid var(--border);border-radius:16px;
 padding:16px;margin:12px 0;line-height:1.8;white-space:pre-wrap;word-break:break-word}
 .card h3{margin:0 0 8px;color:var(--teal)}
+.card.final{border-color:var(--gold)}
 textarea,input,select{width:100%;background:var(--card2);color:var(--text);
-border:1px solid var(--border);border-radius:14px;padding:12px;font-size:16px;font-family:inherit}
+border:1px solid var(--border);border-radius:14px;padding:12px;font-size:16px;
+font-family:inherit;margin-top:8px}
+label{font-size:13px;color:var(--muted);display:block;margin-top:10px}
 .btn{background:var(--gold);color:#231a02;border:0;padding:12px 26px;border-radius:999px;
 font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border);font-weight:600}
+.btn:disabled{opacity:.55}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .chips button{background:var(--card);color:var(--muted);border:1px solid var(--border);
-border-radius:999px;padding:7px 14px;cursor:pointer}
-#composer{position:fixed;bottom:0;left:0;right:0;background:rgba(11,16,32,.92);
-backdrop-filter:blur(8px);padding:10px}
+border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px}
+.chips button.on{background:var(--teal);color:#06281f;font-weight:700;border-color:var(--teal)}
+#composer{position:fixed;bottom:0;left:0;right:0;background:rgba(11,16,32,.94);
+backdrop-filter:blur(8px);padding:10px;z-index:6}
 #composer .row{max-width:860px;margin:0 auto;display:flex;gap:8px}
-#composer textarea{flex:1;resize:none;max-height:120px}
+#composer textarea{flex:1;resize:none;max-height:120px;margin:0}
 #composer button{background:var(--gold);border:0;border-radius:14px;padding:0 26px;
 font-size:17px;font-weight:700;cursor:pointer;color:#231a02}
 img.out{max-width:100%;border-radius:12px;margin-top:10px}
 small{color:var(--muted)}
+.meter{height:10px;background:var(--card2);border:1px solid var(--border);
+border-radius:999px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--teal)}
+.verdict{font-size:20px;font-weight:800}
+.verdict.allow{color:var(--teal)}.verdict.review{color:var(--amber)}.verdict.block{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--border);border-radius:14px;
+padding:12px;text-align:center}
+.stat b{font-size:24px;color:var(--gold);display:block}
+a.dl{display:inline-block;margin-top:10px;color:var(--teal);font-weight:700}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--text);font-size:15px}
+.check input{width:auto;margin:0;transform:scale(1.3)}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit}
 </style></head><body>
-<header><h1>جبّار <span>JABAR</span></h1>
-<p class="sub">عقل واحد، 118 متخصصاً — منافس مفتوح بلا مفاتيح</p>
-<span id="brain">جارٍ فحص العقل…</span></header>
-<nav>
+<header><h1>جبّار <span>JABAR</span> <small>v4</small></h1>
+<p class="sub">عقل واحد، 118 متخصصاً — عقله الخاص أولاً، بلا ادعاءات وهمية</p>
+<span id="brain" role="status">جارٍ فحص العقل…</span>
+<div id="providers" aria-label="مزودو العقل"></div></header>
+<nav aria-label="أقسام جبّار">
 <button data-t="chat" class="on">💬 محادثة</button>
 <button data-t="swarm">🐝 السرب</button>
 <button data-t="tools">🛠️ الأدوات</button>
 <button data-t="memory">🧠 الذاكرة</button>
+<button data-t="mithaq">🛡️ ميثاق</button>
+<button data-t="examples">✨ أمثلة</button>
 <button data-t="comps">🧩 المكونات</button>
 </nav>
 <main>
 <section id="chat" class="on">
+<label for="persona">شخصية جبّار / اللهجة</label>
+<select id="persona" aria-label="اختر الشخصية"></select>
+<div class="chips" id="personaChips"></div>
 <div class="chips" id="chips"></div>
 <div id="msgs"></div>
 </section>
+
 <section id="swarm">
-<div class="card"><h3>سرب الوكلاء</h3>مخطط ← باحث ← مبرمج ← ناقد ← مراجع، مع درجات جودة لكل دور.
+<div class="card"><h3>🐝 سرب الوكلاء</h3>
+مخطط ← باحث ← مبرمج ← ناقد ← مراجع، مع درجة جودة وثقة لكل دور. الأدوار حقيقية بقدر العقل الموصول؛ بلا عقل تظهر هياكل صريحة (mock).
+<div class="chips" id="swarmChips"></div>
 <textarea id="swarmTask" rows="3" placeholder="مهمة كبيرة للسرب…"></textarea>
+<label class="check"><input type="checkbox" id="swarmCoder" checked> تضمين دور المبرمج</label>
 <button class="btn" id="swarmBtn">شغّل السرب</button>
 <div id="swarmOut"></div></div>
 </section>
+
 <section id="tools">
-<div class="card"><h3>أدوات حقيقية بلا مفاتيح</h3>
-<select id="toolName">
-<option value="code">تنفيذ كود معزول</option>
-<option value="csv_stats">تحليل CSV</option>
-<option value="chart">رسم بياني من CSV</option>
-<option value="qr">رمز QR</option>
-<option value="docx">مستند Word</option>
-<option value="web_search">بحث ويب (SearXNG)</option>
-</select>
-<textarea id="toolIn" rows="4" placeholder="الكود / CSV / النص…"></textarea>
+<div class="card"><h3>🛠️ أدوات حقيقية بلا مفاتيح</h3>
+<label for="toolName">الأداة</label><select id="toolName"></select>
+<small id="toolHint"></small>
+<textarea id="toolIn" rows="4" placeholder="المدخل…"></textarea>
 <button class="btn" id="toolBtn">نفّذ</button>
+<button class="btn ghost" id="toolExample">مثال جاهز</button>
 <div id="toolOut"></div></div>
-<div class="card"><h3>فحص ثقة ميثاق قبل أي صفقة وكيل</h3>
-<input id="dealAmt" type="number" placeholder="المبلغ">
-<input id="dealCap" type="number" placeholder="سقف التفويض" style="margin-top:8px">
+</section>
+
+<section id="memory">
+<div class="grid" id="memStats"></div>
+<div class="card"><h3>🧠 ذاكرة دلالية عربية/إنجليزية</h3>
+<textarea id="memIn" rows="2" placeholder="تذكّر هذا… أو ابحث في الذاكرة"></textarea>
+<button class="btn" id="memSave">احفظ</button>
+<button class="btn ghost" id="memSearch">ابحث دلالياً</button>
+<button class="btn ghost" id="briefBtn">الموجز الصباحي</button>
+<div id="memOut"></div></div>
+<div class="card"><h3>أهداف ومتابعات وذكريات أخيرة</h3><div id="memLists">جارٍ التحميل…</div></div>
+</section>
+
+<section id="mithaq">
+<div class="card"><h3>🛡️ فحص ثقة ميثاق قبل أي صفقة وكيل</h3>
+قواعد محلية حقيقية بلا مفتاح (أو Mithaq Verify الحي إن وُصّل). الحظر يوقف الصفقة قبل أي دفع.
+<div class="chips" id="dealChips"></div>
+<label>المبلغ<input id="dealAmt" type="number" min="0" placeholder="50"></label>
+<label>سقف التفويض (mandate cap)<input id="dealCap" type="number" min="0" placeholder="200"></label>
+<label>فئة الصفقة<input id="dealCat" placeholder="api"></label>
+<label>الفئات المسموحة (بفواصل)<input id="dealAllowed" placeholder="api, data"></label>
+<label>درجة ثقة الطرف المقابل 0–100 (اتركها فارغة = لا دليل)<input id="dealTrust" type="number" min="0" max="100" placeholder="90"></label>
+<label>الحد الأدنى للثقة<input id="dealFloor" type="number" min="0" max="100" placeholder="50"></label>
+<label class="check"><input type="checkbox" id="dealSelf"> تعامل مع النفس (self-deal)</label>
+<label class="check"><input type="checkbox" id="dealExpired"> التفويض منتهٍ</label>
 <button class="btn" id="dealBtn">افحص الصفقة</button>
 <div id="dealOut"></div></div>
 </section>
-<section id="memory">
-<div class="card"><h3>ذاكرة دلالية عربية/إنجليزية</h3>
-<textarea id="memIn" rows="2" placeholder="تذكّر هذا… أو ابحث في الذاكرة"></textarea>
-<button class="btn" id="memSave">احفظ</button>
-<button class="btn" id="memSearch">ابحث</button>
-<button class="btn" id="briefBtn">الموجز الصباحي</button>
-<div id="memOut"></div></div>
+
+<section id="examples">
+<div class="card"><h3>✨ تدفقات مثال — نقرة واحدة</h3>
+كل مثال يرسل نفس طلب API الحقيقي. الأدوات والذاكرة وميثاق المحلي تعمل بلا مفتاح؛ المحادثة والسرب بقدر العقل الموصول.
+<div id="exampleList">جارٍ التحميل…</div></div>
 </section>
-<section id="comps"><div class="card" id="compList">جارٍ التحميل…</div></section>
+
+<section id="comps">
+<div class="card"><h3>🧩 المكونات المفتوحة</h3>
+<input id="compSearch" placeholder="ابحث: ollama / qwen / voice…">
+<div id="compSummary"></div><div id="compList">جارٍ التحميل…</div></div>
+</section>
 </main>
 <div id="composer"><div class="row">
 <textarea id="q" rows="1" placeholder="اسأل جبّار…"></textarea>
 <button id="send">اسأل</button></div></div>
 <script>
+"use strict";
 const $=id=>document.getElementById(id);
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
- document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));
- b.classList.add("on");$(b.dataset.t).classList.add("on");
- $("composer").style.display=b.dataset.t==="chat"?"block":"none";});
+const el=(tag,text,cls)=>{const d=document.createElement(tag);
+ if(text!=null)d.textContent=text;if(cls)d.className=cls;return d;};
 async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",
  headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
- return r.json();}
-function bubble(text,cls){const d=document.createElement("div");
- d.className="msg "+cls;d.textContent=text;
+ const data=await r.json().catch(()=>({error:"رد غير صالح"}));
+ if(!r.ok)throw new Error(data.error||("HTTP "+r.status));return data;}
+function showTab(t){document.querySelectorAll("nav button,main section")
+ .forEach(x=>x.classList.remove("on"));
+ document.querySelector('nav button[data-t="'+t+'"]').classList.add("on");
+ $(t).classList.add("on");
+ $("composer").style.display=t==="chat"?"block":"none";window.scrollTo(0,0);}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+/* ---- brain pill: provider + model only, never a token ---- */
+api("/health").then(h=>{const b=$("brain"),s=h.brain_status||{};
+ if(s.active){b.textContent="● العقل حي: "+s.active.label+" · "+s.active.model;
+  b.className="live";}
+ else{b.textContent="○ وضع تجريبي — وصّل عقل جبّار الخاص أو Databricks";b.className="";}
+ const row=$("providers");row.textContent="";
+ if(s.own_brain_configured)row.appendChild(el("span","● عقل جبّار الخاص (أولاً)","on"));
+ (s.providers||[]).forEach(p=>{const c=el("span",
+   (p.configured?"● ":"○ ")+p.label+" · "+p.model);if(p.configured)c.className="on";
+  row.appendChild(c);});
+}).catch(()=>{$("brain").textContent="تعذر فحص العقل";});
+
+/* ---- personas wired to chat ---- */
+let persona=localStorage.getItem("jabar-persona")||"fusha";
+function setPersona(key){persona=key;localStorage.setItem("jabar-persona",key);
+ $("persona").value=key;
+ document.querySelectorAll("#personaChips button").forEach(b=>
+  b.classList.toggle("on",b.dataset.k===key));}
+api("/v1/personas").then(r=>{const sel=$("persona"),chips=$("personaChips");
+ (r.list||[]).forEach(p=>{const o=el("option",p.name+" — "+p.description);
+   o.value=p.key;sel.appendChild(o);
+  const b=el("button",p.name);b.dataset.k=p.key;b.title=p.description;
+  b.onclick=()=>setPersona(p.key);chips.appendChild(b);});
+ if(![...sel.options].some(o=>o.value===persona))persona=r.default||"fusha";
+ setPersona(persona);}).catch(()=>{});
+$("persona").onchange=e=>setPersona(e.target.value);
+
+function bubble(text,cls){const d=el("div",text,"msg "+cls);
  $("msgs").appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
 async function ask(q){if(!q.trim())return;bubble(q,"user");
- const wait=bubble("جبّار يفكّر…","bot");
- try{const r=await api("/v1/ask",{prompt:q});
+ const wait=bubble("جبّار يفكّر…","bot");$("send").disabled=true;
+ try{const r=await api("/v1/ask",{prompt:q,persona:persona});
   wait.textContent=r.response||JSON.stringify(r);
-  const s=document.createElement("span");s.className="badge";
-  s.textContent=(r.mode==="live"?"● ":"○ ")+(r.backend||"تجريبي")+" · "+(r.model||"");
+  const s=el("span",(r.mode==="live"?"● ":"○ ")+(r.backend||"تجريبي")+" · "+
+   (r.model||"")+(r.persona?" · شخصية: "+r.persona:""),"badge");
   wait.appendChild(document.createElement("br"));wait.appendChild(s);
- }catch(e){wait.textContent="خطأ اتصال: "+e;}}
+ }catch(e){wait.textContent="خطأ اتصال: "+e.message;}
+ $("send").disabled=false;}
 $("send").onclick=()=>{ask($("q").value);$("q").value="";};
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){
  e.preventDefault();$("send").click();}});
 ["من أنت؟","اكتب كود بايثون لحساب الأعداد الأولية","ما هي عاصمة ليبيا؟",
  "اشرح ميثاق ببساطة","خطط لمشروع تطبيق"].forEach(t=>{
- const b=document.createElement("button");b.textContent=t;
- b.onclick=()=>ask(t);$("chips").appendChild(b);});
-$("swarmBtn").onclick=async()=>{const out=$("swarmOut");out.textContent="السرب يعمل…";
- const r=await api("/v1/swarm",{prompt:$("swarmTask").value});
- out.textContent="";(r.steps||[]).forEach(s=>{const c=document.createElement("div");
-  c.className="card";const h=document.createElement("h3");
-  h.textContent=s.role_ar+" ("+s.role+") · جودة "+s.quality+" · "+s.mode;
-  c.appendChild(h);c.appendChild(document.createTextNode(s.output));out.appendChild(c);});
- if(r.note){const n=document.createElement("small");n.textContent=r.note;out.appendChild(n);}};
-$("toolBtn").onclick=async()=>{const name=$("toolName").value,v=$("toolIn").value;
- const args=name==="code"?{code:v}:name==="qr"?{text:v}:name==="web_search"?{query:v}
-  :name==="docx"?{title:"JABAR",paragraphs:[v]}:{csv:v};
- const r=await api("/v1/tools/"+name,args);const out=$("toolOut");out.textContent="";
+ const b=el("button",t);b.onclick=()=>ask(t);$("chips").appendChild(b);});
+
+/* ---- swarm ---- */
+["خطط لإطلاق منتج عربي في 30 يوماً","ابنِ خطة تسويق لتطبيق مهام",
+ "صمم API لخدمة حجوزات"].forEach(t=>{const b=el("button",t);
+ b.onclick=()=>{$("swarmTask").value=t;};$("swarmChips").appendChild(b);});
+function meter(v){const m=el("div",null,"meter"),i=document.createElement("i");
+ i.style.width=Math.round(Math.max(0,Math.min(1,v||0))*100)+"%";
+ m.appendChild(i);return m;}
+$("swarmBtn").onclick=async()=>{const out=$("swarmOut");
+ if(!$("swarmTask").value.trim()){out.textContent="اكتب مهمة أولاً.";return;}
+ out.textContent="السرب يعمل…";$("swarmBtn").disabled=true;
+ try{const r=await api("/v1/swarm",{prompt:$("swarmTask").value,
+   coder:$("swarmCoder").checked});out.textContent="";
+  out.appendChild(el("span",(r.mode==="live"?"● سرب حي":"○ سرب هيكلي (mock)")+
+   " · جودة عامة "+r.quality,"badge"));
+  (r.steps||[]).forEach(s=>{const c=el("div",null,"card");
+   c.appendChild(el("h3",s.role_ar+" ("+s.role+") · "+s.mode+
+     (s.backend?" · "+s.backend:"")));
+   c.appendChild(el("small","جودة "+s.quality+" · ثقة "+s.confidence));
+   c.appendChild(meter(s.quality));c.appendChild(el("pre",s.output));
+   out.appendChild(c);});
+  if(r.final){const c=el("div",null,"card final");
+   c.appendChild(el("h3","✅ الناتج النهائي"));c.appendChild(el("pre",r.final));
+   out.appendChild(c);}
+  if(r.note)out.appendChild(el("small",r.note));
+ }catch(e){out.textContent="خطأ: "+e.message;}
+ $("swarmBtn").disabled=false;};
+
+/* ---- tools (all 9, examples, downloads) ---- */
+let toolMeta=[];
+function toolArgs(name,v){
+ if(name==="code")return{code:v};
+ if(name==="qr"||name==="file_analyze")return name==="qr"?{text:v}
+   :{filename:"input.txt",content:v};
+ if(name==="web_search")return{query:v};
+ if(name==="docx")return{title:"JABAR",paragraphs:v.split("\n").filter(Boolean)};
+ if(name==="xlsx")return{rows:v.split("\n").filter(Boolean)
+   .map(r=>r.split(",").map(c=>isNaN(+c)||c.trim()===""?c.trim():+c))};
+ if(name==="pptx")return{title:"JABAR",slides:v.split("\n").filter(Boolean)
+   .map(r=>{const p=r.split("|");return{title:(p[0]||"").trim(),
+     bullets:p.slice(1).map(x=>x.trim()).filter(Boolean)};})};
+ return{csv:v};}
+function renderToolResult(out,r){out.textContent="";
  if(r.png_b64){const img=document.createElement("img");img.className="out";
-  img.src="data:image/png;base64,"+r.png_b64;out.appendChild(img);}
- const pre=document.createElement("div");pre.className="card";
- pre.textContent=JSON.stringify(r,(k,val)=>k.endsWith("_b64")?"<binary>":val,2);
- out.appendChild(pre);};
-$("dealBtn").onclick=async()=>{const r=await api("/v1/mithaq/risk-check",
- {amount:+$("dealAmt").value||0,mandate_cap:+$("dealCap").value||null});
- $("dealOut").textContent="الحكم: "+r.verdict+" · خطر "+r.risk_score+
-  (r.reasons.length?"\n"+r.reasons.join("\n"):"");};
-$("memSave").onclick=async()=>{await api("/v1/memory/remember",{prompt:$("memIn").value});
- $("memOut").textContent="تم الحفظ في ذاكرة جبّار ✓";};
+  img.alt="ناتج الأداة";img.src="data:image/png;base64,"+r.png_b64;
+  out.appendChild(img);}
+ [["docx_b64","jabar.docx"],["xlsx_b64","jabar.xlsx"],["pptx_b64","jabar.pptx"],
+  ["png_b64","jabar.png"]].forEach(([k,fn])=>{if(!r[k])return;
+   const a=el("a","⬇ تنزيل "+fn,"dl");a.download=fn;
+   a.href="data:application/octet-stream;base64,"+r[k];out.appendChild(a);});
+ const clean={};Object.keys(r).forEach(k=>{if(!k.endsWith("_b64"))clean[k]=r[k];});
+ const pre=el("div",null,"card");
+ pre.appendChild(el("pre",r.stdout!=null?(r.stdout+(r.stderr?"\n"+r.stderr:""))
+   :JSON.stringify(clean,null,2)));
+ out.appendChild(pre);}
+function syncTool(){const m=toolMeta.find(x=>x.name===$("toolName").value);
+ if(m)$("toolHint").textContent=m.hint_ar;}
+api("/v1/tools").then(r=>{toolMeta=r.meta||[];
+ toolMeta.forEach(m=>{const o=el("option",m.label_ar+" ("+m.name+")");
+  o.value=m.name;$("toolName").appendChild(o);});
+ if(toolMeta.length){$("toolIn").value=toolMeta[0].example;syncTool();}
+}).catch(()=>{});
+$("toolName").onchange=syncTool;
+$("toolExample").onclick=()=>{const m=toolMeta.find(x=>x.name===$("toolName").value);
+ if(m)$("toolIn").value=m.example;};
+$("toolBtn").onclick=async()=>{const out=$("toolOut");out.textContent="جارٍ التنفيذ…";
+ try{renderToolResult(out,await api("/v1/tools/"+$("toolName").value,
+   toolArgs($("toolName").value,$("toolIn").value)));}
+ catch(e){out.textContent="خطأ: "+e.message;}};
+
+/* ---- memory ---- */
+async function refreshMemory(){try{const r=await api("/v1/memory");
+ const stats=$("memStats");stats.textContent="";
+ [["ذكريات",r.counts?r.counts.memories:0],["وثائق دلالية",r.semantic_docs||0],
+  ["أهداف نشطة",(r.goals||[]).length],["متابعات مفتوحة",(r.tracking||[]).length]
+ ].forEach(([k,v])=>{const d=el("div",null,"stat");
+   d.appendChild(el("b",String(v)));d.appendChild(el("small",k));stats.appendChild(d);});
+ const lines=[];
+ (r.goals||[]).forEach(g=>lines.push("🎯 "+g.title+(g.next_action?" ← "+g.next_action:"")));
+ (r.tracking||[]).forEach(t=>lines.push("📌 "+t.title));
+ (r.recent||[]).forEach(m=>lines.push("🧠 "+m.text));
+ $("memLists").textContent=lines.join("\n")||"لا شيء بعد — احفظ أول ذكرى.";
+}catch(e){$("memLists").textContent="خطأ: "+e.message;}}
+$("memSave").onclick=async()=>{if(!$("memIn").value.trim())return;
+ await api("/v1/memory/remember",{prompt:$("memIn").value});
+ $("memOut").textContent="تم الحفظ في ذاكرة جبّار ✓";refreshMemory();};
 $("memSearch").onclick=async()=>{const r=await api("/v1/memory/search",
- {prompt:$("memIn").value});
- $("memOut").textContent=(r.semantic||[]).map(x=>x.text+" ("+x.score+")").join("\n")
-  ||"لا نتائج بعد — احفظ شيئاً أولاً.";};
+ {prompt:$("memIn").value});const out=$("memOut");out.textContent="";
+ const hits=r.semantic||[];
+ if(!hits.length){out.textContent="لا نتائج بعد — احفظ شيئاً أولاً.";return;}
+ hits.forEach(x=>{const c=el("div",null,"card");
+  c.appendChild(el("pre",x.text));c.appendChild(el("small","تشابه "+x.score));
+  c.appendChild(meter(x.score));out.appendChild(c);});};
 $("briefBtn").onclick=async()=>{const r=await api("/v1/briefing");
  $("memOut").textContent=r.briefing;};
-api("/health").then(h=>{const b=$("brain");
- b.textContent=h.brain==="live"?"● العقل حي":"○ وضع تجريبي — وصّل عقل جبّار الخاص";
- b.className=h.brain==="live"?"live":"";});
-api("/v1/components").then(r=>{$("compList").textContent=
- r.components.map(c=>c.id+" · "+c.category+" · "+c.license_flag).join("\n");});
-bubble("أهلاً، أنا جبّار — ذكاؤك المفتوح الخاص. اسألني، أو شغّل السرب، أو جرّب الأدوات.","bot");
+refreshMemory();
+
+/* ---- Mithaq risk-check tab ---- */
+const DEAL_PRESETS=[
+ ["✅ نظيفة",{amt:50,cap:200,cat:"api",allowed:"api, data",trust:90,floor:50}],
+ ["⛔ فوق السقف",{amt:999,cap:100,cat:"api",allowed:"api",trust:90,floor:50}],
+ ["⚠️ بلا دليل ثقة",{amt:40,cap:200,cat:"data",allowed:"api, data",trust:"",floor:50}],
+ ["⛔ تعامل ذاتي",{amt:10,cap:200,cat:"api",allowed:"api",trust:95,floor:50,self:true}]];
+DEAL_PRESETS.forEach(([label,p])=>{const b=el("button",label);
+ b.onclick=()=>{$("dealAmt").value=p.amt;$("dealCap").value=p.cap;
+  $("dealCat").value=p.cat;$("dealAllowed").value=p.allowed;
+  $("dealTrust").value=p.trust;$("dealFloor").value=p.floor;
+  $("dealSelf").checked=!!p.self;$("dealExpired").checked=false;
+  $("dealBtn").click();};$("dealChips").appendChild(b);});
+$("dealBtn").onclick=async()=>{const out=$("dealOut");out.textContent="جارٍ الفحص…";
+ const num=id=>$(id).value===""?null:+$(id).value;
+ const allowed=$("dealAllowed").value.split(",").map(x=>x.trim()).filter(Boolean);
+ try{const r=await api("/v1/mithaq/risk-check",{
+   amount:num("dealAmt")||0,mandate_cap:num("dealCap"),
+   category:$("dealCat").value.trim()||null,
+   allowed_categories:allowed.length?allowed:null,
+   trust_score:num("dealTrust"),trust_floor:num("dealFloor"),
+   self_deal:$("dealSelf").checked,mandate_expired:$("dealExpired").checked});
+  out.textContent="";const c=el("div",null,"card");
+  const names={allow:"✅ سماح ALLOW",review:"⚠️ مراجعة REVIEW",block:"⛔ حظر BLOCK"};
+  c.appendChild(el("div",(names[r.verdict]||r.verdict)+" · خطر "+r.risk_score+"/100",
+    "verdict "+r.verdict));
+  const m=meter((r.risk_score||0)/100);
+  m.firstChild.style.background=r.verdict==="block"?"var(--red)":
+    r.verdict==="review"?"var(--amber)":"var(--teal)";
+  c.appendChild(m);
+  (r.reasons||[]).forEach(x=>c.appendChild(el("div","• "+x)));
+  if(!(r.reasons||[]).length)c.appendChild(el("div","لا أسباب خطر — داخل التفويض والثقة."));
+  c.appendChild(el("small","المصدر: "+(r.source||"")+(r.note?" — "+r.note:"")));
+  out.appendChild(c);
+ }catch(e){out.textContent="خطأ: "+e.message;}};
+
+/* ---- example flows ---- */
+api("/v1/examples").then(r=>{const list=$("exampleList");list.textContent="";
+ (r.examples||[]).forEach(ex=>{const c=el("div",null,"card");
+  c.appendChild(el("h3",ex.title_ar));
+  c.appendChild(el("small",ex.note_ar+"  ·  "+ex.method+" "+ex.path));
+  const out=el("div");const b=el("button","▶ شغّل المثال","btn");
+  b.onclick=async()=>{b.disabled=true;out.textContent="جارٍ التشغيل…";
+   try{const res=await api(ex.path,ex.payload);
+    if(res.png_b64)renderToolResult(out,res);
+    else{out.textContent="";const card=el("div",null,"card");
+     card.appendChild(el("pre",res.response||res.final||
+       (res.verdict?("الحكم: "+res.verdict+" · خطر "+res.risk_score+
+         ((res.reasons||[]).length?"\n"+res.reasons.join("\n"):""))
+        :JSON.stringify(res,(k,v)=>k.endsWith("_b64")?"<binary>":v,2))));
+     out.appendChild(card);}
+    if(ex.tab==="memory")refreshMemory();
+   }catch(e){out.textContent="خطأ: "+e.message;}
+   b.disabled=false;};
+  c.appendChild(document.createElement("br"));c.appendChild(b);c.appendChild(out);
+  list.appendChild(c);});
+}).catch(e=>{$("exampleList").textContent="خطأ: "+e.message;});
+
+/* ---- components with search + summary ---- */
+let components=[];
+function renderComps(){const q=$("compSearch").value.trim().toLowerCase();
+ const rows=components.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));
+ $("compList").textContent=rows.slice(0,200).map(c=>
+   c.id+" · "+c.category+" · "+c.license_flag).join("\n")+
+   (rows.length>200?"\n…و"+(rows.length-200)+" أخرى — ضيّق البحث":"");}
+api("/v1/components").then(r=>{components=r.components||[];
+ const by={};components.forEach(c=>by[c.category]=(by[c.category]||0)+1);
+ $("compSummary").textContent=components.length+" مكوّناً: "+
+  Object.keys(by).sort().map(k=>k+" "+by[k]).join(" · ");
+ renderComps();}).catch(()=>{});
+$("compSearch").oninput=renderComps;
+
+bubble("أهلاً، أنا جبّار v4 — ذكاؤك المفتوح الخاص. اختر شخصية واسألني، أو شغّل السرب، أو افحص صفقة في تبويب ميثاق.","bot");
 </script></body></html>

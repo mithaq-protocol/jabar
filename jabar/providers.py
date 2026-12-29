@@ -83,27 +83,27 @@ def _post_json(url, payload, headers=None, timeout=90):
         return json.loads(r.read().decode())
 
 
-def call_gemini(api_key, model, prompt):
+def call_gemini(api_key, model, prompt, system=None):
     url = ("https://generativelanguage.googleapis.com/v1beta/models/"
            f"{model}:generateContent")
     out = _post_json(url, {
-        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "system_instruction": {"parts": [{"text": system or SYSTEM_PROMPT}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
     }, headers={"x-goog-api-key": api_key})  # header, never key in URL
     parts = out["candidates"][0]["content"]["parts"]
     return "".join(p.get("text", "") for p in parts).strip()
 
 
-def call_openai_chat(url, api_key, model, prompt, extra_headers=None):
+def call_openai_chat(url, api_key, model, prompt, extra_headers=None, system=None):
     out = _post_json(url, {
         "model": model,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+        "messages": [{"role": "system", "content": system or SYSTEM_PROMPT},
                      {"role": "user", "content": prompt}],
     }, headers={"Authorization": f"Bearer {api_key}", **(extra_headers or {})})
     return out["choices"][0]["message"]["content"].strip()
 
 
-def call_provider(name, prompt, environ=None):
+def call_provider(name, prompt, environ=None, system=None):
     """Return (text, model). Raises on failure; caller records sanitized status."""
     env = _environ(environ)
     key = (env.get(PROVIDERS[name]["env_key"]) or "").strip()
@@ -117,16 +117,16 @@ def call_provider(name, prompt, environ=None):
         if not host.startswith(("https://", "http://")):
             host = "https://" + host
         text = call_openai_chat(
-            f"{host}/ai-gateway/mlflow/v1/chat/completions", key, model, prompt)
+            f"{host}/ai-gateway/mlflow/v1/chat/completions", key, model, prompt, system=system)
     elif name == "gemini":
-        text = call_gemini(key, model, prompt)
+        text = call_gemini(key, model, prompt, system=system)
     elif name == "groq":
         text = call_openai_chat(
-            "https://api.groq.com/openai/v1/chat/completions", key, model, prompt)
+            "https://api.groq.com/openai/v1/chat/completions", key, model, prompt, system=system)
     elif name == "openrouter":
         text = call_openai_chat(
             "https://openrouter.ai/api/v1/chat/completions", key, model, prompt,
-            extra_headers={"X-Title": "JABAR"})
+            extra_headers={"X-Title": "JABAR"}, system=system)
     else:
         raise ValueError(f"unknown provider {name}")
     if not text:
@@ -141,7 +141,7 @@ def _safe_error(e):
     return type(e).__name__
 
 
-def try_cloud(prompt, capability, environ=None):
+def try_cloud(prompt, capability, environ=None, system=None):
     """Try configured providers in order.
 
     Returns (result_dict_or_None, tried_list). Result mode='live'.
@@ -151,10 +151,38 @@ def try_cloud(prompt, capability, environ=None):
         return None, tried
     for name in configured_providers(environ):
         try:
-            text, model = call_provider(name, prompt, environ)
+            text, model = call_provider(name, prompt, environ, system=system)
             return {"mode": "live", "backend": name, "provider": name,
                     "model": model, "capability": capability,
                     "response": text, "tried": tried}, tried
         except Exception as e:  # fall through to next provider / local / mock
             tried.append({"backend": name, "status": f"error: {_safe_error(e)}"})
     return None, tried
+
+
+def brain_status(environ=None, own_brain=False):
+    """Dashboard-safe brain status: provider + model ONLY.
+
+    Never includes tokens, keys, hosts or URLs. `own_brain` says whether
+    JABAR_BRAIN_URL is configured (own brain is always tried first).
+    """
+    env = _environ(environ)
+    configured = set(configured_providers(env))
+    providers = [{"name": name, "label": PROVIDERS[name]["label"],
+                  "model": provider_model(name, env),
+                  "configured": name in configured}
+                 for name in provider_order(env)]
+    active = None
+    if own_brain:
+        active = {"name": "jabar-brain", "label": "عقل جبّار الخاص",
+                  "model": (env.get("JABAR_BRAIN_MODEL") or "qwen3-1.7b").strip()}
+    elif configured:
+        first = next(p for p in providers if p["configured"])
+        active = {"name": first["name"], "label": first["label"],
+                  "model": first["model"]}
+    return {"mode": "live" if active else "mock",
+            "own_brain_first": True, "own_brain_configured": bool(own_brain),
+            "active": active, "providers": providers,
+            "note": None if active else
+            "لا عقل موصول بعد: عقل جبّار الخاص (JABAR_BRAIN_URL) أولاً، "
+            "ثم Databricks/Gemini/Groq/OpenRouter من متغيرات البيئة فقط."}
