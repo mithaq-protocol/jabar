@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JABAR جبّار</title>
+<style>
+:root{--bg:#0b1020;--card:#151b33;--gold:#f5b942;--teal:#2dd4bf;--text:#eef2ff;--muted:#9aa7c7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:28px 20px;text-align:center}h1{margin:0;font-size:44px}h1 span{color:var(--gold)}
+p.sub{color:var(--muted)}main{max-width:880px;margin:auto;padding:0 16px 40px}
+.card{background:var(--card);border:1px solid #26305a;border-radius:18px;padding:18px;margin:14px 0}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid #33407a;background:#0e1430;color:var(--text);padding:12px;font-size:16px}
+button{background:var(--gold);border:0;border-radius:12px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer}
+pre{white-space:pre-wrap;word-break:break-word;background:#0e1430;border-radius:12px;padding:12px;color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.comp{background:#0e1430;border:1px solid #26305a;border-radius:12px;padding:10px;font-size:13px}
+.comp b{color:var(--gold)}
+</style></head><body>
+<header><h1>جبّار <span>JABAR</span></h1>
+<p class="sub">عقل واحد، ثلاثون متخصصاً — One brain, thirty specialists. بلا مفاتيح API.</p></header>
+<main>
+<div class="card"><textarea id="q" placeholder="اسأل جبّار: اكتب كوداً، ارسم صورة، لخص مستنداً، انطق نصاً..."></textarea>
+<p><button onclick="ask()">اسأل</button></p><pre id="out">جاهز.</pre></div>
+<div class="card"><h3>المكونات الثلاثون</h3><div class="grid" id="comps"></div></div>
+</main>
+<script>
+async function ask(){
+  const out=document.getElementById('out'); out.textContent='...';
+  const r=await fetch('/v1/ask',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({prompt:document.getElementById('q').value})});
+  out.textContent=JSON.stringify(await r.json(),null,2);
+}
+fetch('/v1/components').then(r=>r.json()).then(d=>{
+  document.getElementById('comps').innerHTML=d.components.map(c=>
+   `<div class="comp"><b>${c.name}</b><br>${c.category}<br>${c.license_flag}</div>`).join('');
+});
+</script></body></html>

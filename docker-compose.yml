@@ -1,0 +1,69 @@
+# JABAR full stack — start only the profiles you need.
+#   docker compose up jabar ollama            # core brain
+#   docker compose --profile voice up         # + voice
+#   docker compose --profile image up         # + images (GPU)
+#   docker compose --profile rag up           # + documents
+#   docker compose --profile full up          # everything
+services:
+  jabar:
+    build: .
+    ports: ["8090:8090"]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      COMFYUI_URL: http://comfyui:8188
+      QDRANT_URL: http://qdrant:6333
+      CHROMA_URL: http://chroma:8000
+      PIPER_URL: http://piper:5000
+      KOKORO_URL: http://kokoro:8880
+      RAGFLOW_URL: http://ragflow:9380
+    depends_on: [ollama]
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+    # then: docker compose exec ollama ollama pull qwen3:8b
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    profiles: ["full"]
+    ports: ["3000:8080"]
+    environment: { OLLAMA_BASE_URL: http://ollama:11434 }
+    volumes: ["openwebui:/app/backend/data"]
+  qdrant:
+    image: qdrant/qdrant:latest
+    profiles: ["rag", "full"]
+    ports: ["6333:6333"]
+    volumes: ["qdrant:/qdrant/storage"]
+  chroma:
+    image: chromadb/chroma:latest
+    profiles: ["rag", "full"]
+    ports: ["8001:8000"]
+    volumes: ["chroma:/data"]
+  comfyui:
+    image: yanwk/comfyui-boot:latest
+    profiles: ["image", "full"]
+    ports: ["8188:8188"]
+    volumes: ["comfyui:/root/ComfyUI"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+  piper:
+    image: rhasspy/wyoming-piper:latest
+    profiles: ["voice", "full"]
+    ports: ["5000:5000"]
+    command: --voice ar_JO-kareem-medium
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    profiles: ["voice", "full"]
+    ports: ["8880:8880"]
+  ragflow:
+    image: infiniflow/ragflow:latest
+    profiles: ["rag", "full"]
+    ports: ["9380:9380"]
+    volumes: ["ragflow:/ragflow"]
+  localai:
+    image: localai/localai:latest
+    profiles: ["full"]
+    ports: ["8081:8080"]
+    volumes: ["localai:/models"]
+volumes: { ollama: {}, openwebui: {}, qdrant: {}, chroma: {}, comfyui: {}, ragflow: {}, localai: {} }

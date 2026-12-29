@@ -1,0 +1,99 @@
+{
+  "version": "2.0.0",
+  "master": {
+    "en": "master_en.md",
+    "ar": "master_ar.md"
+  },
+  "actions": [
+    {
+      "id": "browser",
+      "title": "Browser action prompt",
+      "file": "actions/browser.md"
+    },
+    {
+      "id": "code",
+      "title": "Code action prompt",
+      "file": "actions/code.md"
+    },
+    {
+      "id": "files",
+      "title": "Files & documents prompt",
+      "file": "actions/files.md"
+    },
+    {
+      "id": "research",
+      "title": "Research action prompt",
+      "file": "actions/research.md"
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping action prompt",
+      "file": "actions/shopping.md"
+    },
+    {
+      "id": "booking",
+      "title": "Booking action prompt",
+      "file": "actions/booking.md"
+    },
+    {
+      "id": "email",
+      "title": "Email action prompt",
+      "file": "actions/email.md"
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar action prompt",
+      "file": "actions/calendar.md"
+    },
+    {
+      "id": "media",
+      "title": "Media generation prompt",
+      "file": "actions/media.md"
+    },
+    {
+      "id": "goals",
+      "title": "Goals & tracking prompt",
+      "file": "actions/goals.md"
+    },
+    {
+      "id": "scheduling",
+      "title": "Scheduling & proactivity prompt",
+      "file": "actions/scheduling.md"
+    },
+    {
+      "id": "connectors",
+      "title": "Connectors prompt",
+      "file": "actions/connectors.md"
+    },
+    {
+      "id": "memory",
+      "title": "Memory action prompt",
+      "file": "actions/memory.md"
+    },
+    {
+      "id": "agents",
+      "title": "Subagent orchestration prompt",
+      "file": "actions/agents.md"
+    },
+    {
+      "id": "safety",
+      "title": "Safety & approvals prompt",
+      "file": "actions/safety.md"
+    },
+    {
+      "id": "voice",
+      "title": "Voice prompt",
+      "file": "actions/voice.md"
+    },
+    {
+      "id": "telegram",
+      "title": "Telegram bot prompt",
+      "file": "actions/telegram.md"
+    },
+    {
+      "id": "mithaq",
+      "title": "Mithaq trust prompt",
+      "file": "actions/mithaq.md"
+    }
+  ]
+}

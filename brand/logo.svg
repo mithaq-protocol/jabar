@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#0b1020"/>
+<!-- JABAR mark: a mountain-peak J formed by thirty specialist nodes -->
+<path d="M356 96 L356 330 Q356 416 270 416 L176 416 Q96 416 92 336 L92 300 L176 300 L176 330 Q176 336 186 336 L262 336 Q272 336 272 326 L272 96 Z" fill="#f5b942"/>
+<circle cx="356" cy="96" r="26" fill="#2dd4bf"/>
+<circle cx="150" cy="150" r="14" fill="#2dd4bf"/>
+<circle cx="220" cy="200" r="11" fill="#eef2ff"/>
+<circle cx="150" cy="240" r="9" fill="#f5b942"/>
+<text x="256" y="478" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="#eef2ff">JABAR جبّار</text>
+</svg>
