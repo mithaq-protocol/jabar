@@ -9,10 +9,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           cp render.yaml /tmp/render.yaml
-          mkdir -p /tmp/x && unzip -o jabar.zip -d /tmp/x
+          cp .github/workflows/unzip.yml /tmp/unzip.yml
+          rm -rf /tmp/x && mkdir -p /tmp/x && unzip -o jabar.zip -d /tmp/x
           find /tmp/x -maxdepth 3 | head -100
-          if [ -d /tmp/x/jabar ] || [ -f /tmp/x/pyproject.toml ] || [ -f /tmp/x/requirements.txt ]; then cp -a /tmp/x/. .; elif [ $(find /tmp/x -mindepth 1 -maxdepth 1 | wc -l) = 1 ] && [ -d "$(find /tmp/x -mindepth 1 -maxdepth 1)" ]; then cp -a "$(find /tmp/x -mindepth 1 -maxdepth 1)/." .; else cp -a /tmp/x/. .; fi
+          if [ -f /tmp/x/jabar/pyproject.toml ] || [ -d /tmp/x/jabar/dashboard ]; then cp -a /tmp/x/jabar/. .; elif [ -f /tmp/x/pyproject.toml ] || [ -d /tmp/x/dashboard ]; then cp -a /tmp/x/. .; elif [ "$(find /tmp/x -mindepth 1 -maxdepth 1 | wc -l)" = "1" ] && [ -d "$(find /tmp/x -mindepth 1 -maxdepth 1)" ]; then cp -a "$(find /tmp/x -mindepth 1 -maxdepth 1)/." .; else cp -a /tmp/x/. .; fi
+          rm -rf jabar/dashboard jabar/tests jabar/jabar
+          rm -f jabar/.env.example jabar/README.md jabar/render.yaml jabar/pyproject.toml jabar/requirements.txt
           cp /tmp/render.yaml render.yaml
+          mkdir -p .github/workflows && cp /tmp/unzip.yml .github/workflows/unzip.yml
           ls -la
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
