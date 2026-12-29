@@ -5,6 +5,7 @@ from pathlib import Path
 from .registry import load_registry
 from .router import route
 from .backends import execute, health
+from .providers import configured_providers
 from .prompts import registry as prompt_registry, compose
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,8 +40,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/health":
             comps = REGISTRY["components"]
             live = [c["id"] for c in comps if c["endpoint"] != "-" and health(c["endpoint"])]
+            cloud = configured_providers()
             return self._send(200, {"status": "ok", "name": "JABAR",
-                                    "components": len(comps), "live_backends": live})
+                                    "components": len(comps), "live_backends": live,
+                                    "cloud_providers": cloud,
+                                    "brain": "live" if cloud or live else "mock"})
         if self.path == "/v1/prompts":
             return self._send(200, prompt_registry())
         if self.path == "/v1/components":
