@@ -43,9 +43,12 @@ class TestBrainStatus(unittest.TestCase):
         self.assertTrue(s["own_brain_first"])
         self.assertEqual(s["active"]["name"], "jabar-brain")
         empty = brain_status({})
-        self.assertEqual(empty["mode"], "mock")
-        self.assertIsNone(empty["active"])
-        self.assertTrue(empty["note"])
+        self.assertEqual(empty["mode"], "live")  # pollinations-free fallback
+        self.assertEqual(empty["active"]["label"], "pollinations-free")
+        off = brain_status({"JABAR_POLLINATIONS": "off"})
+        self.assertEqual(off["mode"], "mock")
+        self.assertIsNone(off["active"])
+        self.assertTrue(off["note"])
         self.assertNotIn(FAKE, json.dumps(brain_status(env)))
 
 
@@ -61,13 +64,14 @@ class TestPersonasWired(unittest.TestCase):
     def test_execute_stamps_persona_mock(self):
         reg = load_registry()
         out = execute(reg, route("شنو الأخبار؟", "chat"), "شنو الأخبار؟",
-                      environ={}, persona="libyan")
+                      environ={"JABAR_POLLINATIONS": "off"}, persona="libyan")
         self.assertEqual(out["mode"], "mock")  # honest, no brain in env
         self.assertEqual(out["persona"], "libyan")
 
     def test_execute_unknown_persona_falls_back(self):
         reg = load_registry()
-        out = execute(reg, route("hi", "chat"), "hi", environ={},
+        out = execute(reg, route("hi", "chat"), "hi",
+                      environ={"JABAR_POLLINATIONS": "off"},
                       persona="hacker")
         self.assertEqual(out["persona"], "fusha")
 
@@ -179,10 +183,18 @@ class TestGatewayV4(unittest.TestCase):
     def test_ask_accepts_persona(self):
         # No brain keys in test env expected; either way persona is stamped
         # and mode is honestly reported.
-        r = self._post("/v1/ask", {"prompt": "شنو هي ميثاق؟",
-                                   "persona": "libyan"})
+        old = os.environ.get("JABAR_POLLINATIONS")
+        os.environ["JABAR_POLLINATIONS"] = "off"
+        try:
+            r = self._post("/v1/ask", {"prompt": "شنو هي ميثاق؟",
+                                       "persona": "libyan"})
+        finally:
+            if old is None:
+                os.environ.pop("JABAR_POLLINATIONS", None)
+            else:
+                os.environ["JABAR_POLLINATIONS"] = old
         self.assertEqual(r["persona"], "libyan")
-        self.assertIn(r["mode"], ("live", "mock", "routed"))
+        self.assertIn(r["mode"], ("live", "mock", "routed", "queued"))
 
 
 if __name__ == "__main__":

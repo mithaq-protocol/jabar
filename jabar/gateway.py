@@ -64,8 +64,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"status": "ok", "name": "JABAR", "version": "4.0",
                                     "components": len(comps), "live_backends": live,
                                     "cloud_providers": cloud,
+                                    "free_providers": ([status["free_fallback"]]
+                                                       if status.get("free_fallback")
+                                                       else []),
                                     "brain_status": status,
-                                    "brain": "live" if cloud or live or own else "mock"})
+                                    "brain": status["mode"] if status["active"]
+                                    else ("live" if live else "mock")})
         if self.path == "/v1/brain":
             own = bool((os.environ.get("JABAR_BRAIN_URL") or "").strip())
             return self._send(200, brain_status(own_brain=own))

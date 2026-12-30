@@ -18,7 +18,9 @@ def openai_reply(text="hello from provider"):
 class TestProviderSelection(unittest.TestCase):
     def test_none_configured(self):
         self.assertEqual(providers.configured_providers({}), [])
-        result, tried = providers.try_cloud("مرحبا", "chat", {})
+        # free Pollinations fallback disabled -> honest None (mock upstream)
+        result, tried = providers.try_cloud(
+            "مرحبا", "chat", {"JABAR_POLLINATIONS": "off"})
         self.assertIsNone(result); self.assertEqual(tried, [])
 
     def test_order_gemini_first(self):
@@ -106,7 +108,7 @@ class TestExecuteIntegration(unittest.TestCase):
 
     def test_honest_mock_when_no_key(self):
         out = execute(self._dead_registry(), route("من أنت؟"), "من أنت؟",
-                      environ={})
+                      environ={"JABAR_POLLINATIONS": "off"})
         self.assertEqual(out["mode"], "mock")
         self.assertIn("JABAR_BRAIN_URL", out["response"] + out["note"])
         self.assertNotIn("[JABAR mock]", out["response"])
@@ -155,3 +157,83 @@ class TestDatabricks(unittest.TestCase):
         self.assertEqual(tried, [{"backend": "databricks",
                                   "status": "error: http 401"}])
         self.assertNotIn(FAKE, str(result) + str(tried))
+
+class TestPollinationsFree(unittest.TestCase):
+    def setUp(self):
+        providers._poll_last = 0.0
+
+    def tearDown(self):
+        providers._poll_last = 0.0
+
+    def test_no_key_success_honest_label(self):
+        seen = {}
+        def fake_post(url, payload, headers=None, timeout=90):
+            seen.update(url=url, payload=payload, headers=headers)
+            return openai_reply("أهلاً، أنا جبّار")
+        with mock.patch.object(providers, "_post_json", fake_post):
+            result, tried = providers.try_cloud("من أنت؟", "chat", {})
+        self.assertEqual(result["mode"], "live")
+        self.assertEqual(result["backend"], "pollinations")
+        self.assertEqual(result["provider"], "pollinations-free")
+        self.assertEqual(result["label"], "pollinations-free")
+        self.assertTrue(result["free"])
+        self.assertEqual(result["response"], "أهلاً، أنا جبّار")
+        self.assertEqual(seen["url"],
+                         "https://text.pollinations.ai/openai?referrer=jabar")
+        self.assertEqual(seen["payload"]["referrer"], "jabar")
+        self.assertEqual(seen["payload"]["model"], "openai")
+        self.assertNotIn("Authorization", seen["headers"] or {})
+
+    def test_rate_limit_one_per_45s_queue_message(self):
+        calls = []
+        def fake_post(url, payload, headers=None, timeout=90):
+            calls.append(url)
+            return openai_reply("رد")
+        with mock.patch.object(providers, "_post_json", fake_post):
+            first, _ = providers.try_cloud("واحد", "chat", {})
+            second, tried = providers.try_cloud("اثنان", "chat", {})
+        self.assertEqual(first["mode"], "live")
+        self.assertEqual(second["mode"], "queued")
+        self.assertEqual(second["provider"], "pollinations-free")
+        self.assertIn("45 ثانية", second["response"])
+        self.assertIn("أعد المحاولة بعد", second["response"])
+        self.assertTrue(1 <= second["retry_after_seconds"] <= 45)
+        self.assertEqual(len(calls), 1)  # second never hit the network
+
+    def test_upstream_402_becomes_queue(self):
+        def fake_post(url, payload, headers=None, timeout=90):
+            raise urllib.error.HTTPError(url, 402, "free limit", None, None)
+        with mock.patch.object(providers, "_post_json", fake_post):
+            result, _ = providers.try_cloud("مرحبا", "chat", {})
+        self.assertEqual(result["mode"], "queued")
+        self.assertEqual(result["retry_after_seconds"], 45)
+
+    def test_keyed_failure_falls_back_to_free(self):
+        def fake_post(url, payload, headers=None, timeout=90):
+            if "generativelanguage" in url:
+                raise urllib.error.HTTPError(url, 500, "boom", None, None)
+            return openai_reply("المجاني أنقذنا")
+        with mock.patch.object(providers, "_post_json", fake_post):
+            result, tried = providers.try_cloud(
+                "مرحبا", "chat", {"GEMINI_API_KEY": FAKE})
+        self.assertEqual(result["provider"], "pollinations-free")
+        self.assertEqual(result["response"], "المجاني أنقذنا")
+        self.assertEqual(tried[0]["backend"], "gemini")
+
+    def test_free_failure_falls_to_mock(self):
+        def fake_post(url, payload, headers=None, timeout=90):
+            raise urllib.error.URLError("down")
+        with mock.patch.object(providers, "_post_json", fake_post):
+            result, tried = providers.try_cloud("مرحبا", "chat", {})
+        self.assertIsNone(result)
+        self.assertEqual(tried[-1]["backend"], "pollinations")
+
+    def test_brain_status_free_active_and_disable(self):
+        s = providers.brain_status({})
+        self.assertEqual(s["mode"], "live")
+        self.assertEqual(s["active"]["name"], "pollinations")
+        self.assertEqual(s["active"]["label"], "pollinations-free")
+        self.assertEqual(s["free_fallback"], "pollinations-free")
+        off = providers.brain_status({"JABAR_POLLINATIONS": "off"})
+        self.assertEqual(off["mode"], "mock")
+        self.assertIsNone(off["active"])

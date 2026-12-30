@@ -1,4 +1,4 @@
-import base64, json, threading, unittest, urllib.request
+import base64, json, os, threading, unittest, urllib.request
 from http.server import ThreadingHTTPServer
 from jabar.registry import load_registry
 from jabar.swarm import run_swarm, ROLES
@@ -11,7 +11,8 @@ from jabar.quality import score_answer
 
 class TestSwarm(unittest.TestCase):
     def test_five_roles_scored(self):
-        r = run_swarm(load_registry(), "ابنِ تطبيق مهام")
+        r = run_swarm(load_registry(), "ابنِ تطبيق مهام",
+                      environ={"JABAR_POLLINATIONS": "off"})
         self.assertEqual([s["role"] for s in r["steps"]],
                          [x[0] for x in ROLES])
         self.assertTrue(all(0 <= s["quality"] <= 1 for s in r["steps"]))
@@ -102,7 +103,16 @@ class TestGatewayV3(unittest.TestCase):
     def test_health_version(self):
         self.assertEqual(self._get("/health")["version"], "4.0")
     def test_swarm_endpoint(self):
-        r = self._post("/v1/swarm", {"prompt": "خطة تسويق"})
+        # deterministic, no live free-brain call in tests
+        old = os.environ.get("JABAR_POLLINATIONS")
+        os.environ["JABAR_POLLINATIONS"] = "off"
+        try:
+            r = self._post("/v1/swarm", {"prompt": "خطة تسويق"})
+        finally:
+            if old is None:
+                os.environ.pop("JABAR_POLLINATIONS", None)
+            else:
+                os.environ["JABAR_POLLINATIONS"] = old
         self.assertEqual(len(r["steps"]), 5)
     def test_tool_endpoint(self):
         r = self._post("/v1/tools/code", {"code": "print(6*7)"})

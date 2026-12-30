@@ -44,7 +44,8 @@ class TestExecute(unittest.TestCase):
         for c in reg["components"]:
             if c["endpoint"] != "-":
                 c["endpoint"] = "http://127.0.0.1:9"
-        out = execute(reg, route("مرحبا"), "مرحبا")
+        out = execute(reg, route("مرحبا"), "مرحبا",
+                      environ={"JABAR_POLLINATIONS": "off"})
         self.assertEqual(out["mode"], "mock")
         self.assertIn("note", out)
         self.assertTrue(out["tried"])
